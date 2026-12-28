@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chillar</title>
+<meta name="claude:search" content="Chillar is a free savings box challenge in Hinglish and English. A person checks which daily rupee step fits a salary, then fills boxes while coins fly into an animated, clinking glass jar with travel, cricket, gaming, Bollywood or Hollywood looks. It has streak coins, a lucky box, a goal photo that clears, a share card and a two-person jodi jar. Also called a 365 day money saving challenge, gullak or piggy bank tracker.">
+<meta name="description" content="Roz thoda sa daalo, jar bharte dekho. Free savings challenge jo aapki salary mein fit ho.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Chillar">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header><div>
+  <span class="logo">Chillar</span>
+  <button class="icon" id="lang" aria-label="Switch to English">EN</button>
+  <button class="icon" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" stroke-linejoin="round"/><path class="s-on" d="M15.5 9.2a4 4 0 010 5.6M18.2 6.6a7.6 7.6 0 010 10.8"/><path class="s-off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg></button>
+  <button class="icon" id="open-settings" data-label="settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div></header>
+
+<main id="welcome" hidden>
+  <section class="hero">
+    <h1 data-t="heroTitle"></h1>
+    <p data-t="heroText"></p>
+    <button class="btn" data-setup data-t="start"></button>
+    <canvas class="jar" id="hero-jar" role="img" data-label="jarAlt"></canvas>
+  </section>
+
+  <section class="band"><div>
+    <h2 data-t="calcTitle"></h2>
+    <div class="calc">
+      <div class="fields">
+        <label class="field"><span data-t="income"></span><div class="money"><b>₹</b><input id="c-income" inputmode="numeric" autocomplete="off" placeholder="40,000"></div></label>
+        <label class="field"><span data-t="spend"></span><div class="money"><b>₹</b><input id="c-spend" inputmode="numeric" autocomplete="off" placeholder="28,000"></div><small data-t="spendHint"></small></label>
+        <label class="field"><span data-t="big"></span><div class="money"><b>₹</b><input id="c-big" inputmode="numeric" autocomplete="off" placeholder="0"></div><small data-t="bigHint"></small></label>
+      </div>
+      <div class="answer" aria-live="polite">
+        <output id="c-step"></output>
+        <p id="c-text"></p>
+        <button class="btn" id="c-use" hidden></button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="how">
+    <div><h3 data-t="how1"></h3><p data-t="how1t"></p></div>
+    <div><h3 data-t="how2"></h3><p data-t="how2t"></p></div>
+    <div><h3 data-t="how3"></h3><p data-t="how3t"></p></div>
+  </section>
+
+  <section class="promise">
+    <h2 data-t="safe"></h2><p data-t="safeText"></p>
+    <button class="btn" data-setup data-t="start"></button>
+  </section>
+</main>
+
+<main id="home" class="home" hidden>
+  <section class="pot">
+    <img class="scene" id="scene" alt="" hidden>
+    <h1 class="sr">Chillar</h1>
+    <canvas class="jar" id="jar" role="img" data-label="jarAlt"></canvas>
+    <div class="total" id="saved">₹0</div>
+    <p class="soft" id="of"></p>
+    <div class="acts"><button class="btn quiet" id="a-look" data-t="look"></button><button class="btn quiet" id="a-share" data-t="share"></button><button class="btn quiet" id="a-jodi" data-t="jodi"></button></div>
+  </section>
+
+  <section class="card today">
+    <div><h3 id="today-title"></h3><p class="soft" id="today-text"></p></div>
+    <button class="btn wide" id="today-btn"></button>
+    <button class="btn quiet wide" id="luck" data-t="luck"></button>
+  </section>
+
+  <section class="card pour">
+    <h3 data-t="pourTitle"></h3>
+    <form id="pour" autocomplete="off">
+      <div class="money"><b>₹</b><input id="pour-in" inputmode="numeric" placeholder="500" data-label="pourTitle"></div>
+      <button class="btn" data-t="pourBtn" id="pour-btn" disabled></button>
+    </form>
+    <p class="soft" id="pour-text" aria-live="polite"></p>
+  </section>
+
+  <button class="card goal" id="goal"><img id="goal-pic" alt="" hidden><span><b id="goal-title"></b><span id="goal-text"></span></span></button>
+
+  <section class="card streak">
+    <div class="run"><b class="num" id="st-n"></b><div><h3 id="st-title"></h3><p class="soft" id="st-text"></p></div></div>
+    <ul id="medals"></ul>
+  </section>
+
+  <section class="card duo" id="jodi-card" hidden>
+    <h3 id="j-title"></h3><div class="sumup num" id="j-total"></div><p class="soft" id="j-of"></p>
+    <div class="bar" aria-hidden="true"><i id="j-me"></i><i id="j-them"></i></div><p id="j-names"></p>
+    <button class="btn quiet wide" id="j-open" data-t="jodiOpen"></button>
+  </section>
+
+  <section class="card bank" id="bank">
+    <h3 id="bank-title"></h3><p class="soft" id="bank-text"></p>
+    <div class="row" id="bank-row"><a class="btn quiet" id="bank-upi" data-t="openUpi" hidden></a><button class="btn" id="bank-done" data-t="banked"></button></div>
+    <small id="bank-hint" data-t="upiHint" hidden></small>
+  </section>
+
+  <section class="card">
+    <div class="head"><h3 data-t="boxesTitle"></h3><span class="soft num" id="count"></span></div>
+    <div class="months" id="months"></div>
+    <p class="soft num" id="month-sum" style="margin:-4px 0 12px;font-size:15px"></p>
+    <div class="boxes" id="boxes"></div>
+  </section>
+</main>
+
+<footer>
+  <p data-t="footPrivacy"></p>
+  <p><span data-t="madeBy"></span> <a href="https://2squarestudio.in" target="_blank" rel="noopener">2Square Studio</a></p>
+</footer>
+
+<dialog id="setup" aria-labelledby="setup-h"><form class="sheet" method="dialog">
+  <div class="top"><h2 id="setup-h" data-t="setupTitle"></h2><button class="close" value="no" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <fieldset><legend data-t="stepQ"></legend><div class="pick" id="s-steps"></div><div class="money" id="s-own-row" style="margin-top:10px" hidden><b>₹</b><input id="s-own" inputmode="numeric" autocomplete="off" placeholder="2,500" data-label="ownStep"></div></fieldset>
+  <fieldset><legend data-t="daysQ"></legend><div class="pick" id="s-days"></div></fieldset>
+  <label class="field"><span data-t="startQ"></span><input class="plain" type="date" id="s-start" required></label>
+  <div class="sum" aria-live="polite"><b id="s-total"></b><p id="s-text"></p><p id="s-warn" hidden></p></div>
+  <button class="btn wide" id="s-go" type="submit" data-t="create"></button>
+</form></dialog>
+
+<dialog id="settings" aria-labelledby="settings-h"><div class="sheet">
+  <div class="top"><h2 id="settings-h" data-t="settings"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <form id="step-form" style="display:grid;gap:12px">
+    <h3 data-t="changeStep"></h3><p class="soft" style="font-size:15px" data-t="changeStepText"></p>
+    <ul class="list" id="step-list"></ul>
+    <div class="two">
+      <label class="field"><span data-t="newStep"></span><div class="money"><b>₹</b><input id="n-step" inputmode="numeric" required autocomplete="off"></div></label>
+      <label class="field"><span data-t="fromDate"></span><input class="plain" type="date" id="n-from" required></label>
+    </div>
+    <p id="n-text" class="soft" style="font-size:15px" aria-live="polite"></p>
+    <button class="btn" type="submit" data-t="saveStep"></button>
+  </form>
+  <form class="set" id="upi-form">
+    <h3 data-t="upiTitle"></h3><p data-t="upiText"></p>
+    <input class="plain" id="upi" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="naam@oksbi" data-label="upiTitle">
+    <p id="upi-err" role="alert" hidden class="err" data-t="upiBad"></p>
+    <button class="btn quiet" type="submit" data-t="saveUpi"></button>
+  </form>
+  <div class="set">
+    <h3 data-t="backup"></h3><p data-t="backupText"></p>
+    <div class="two"><button class="btn quiet" id="b-get"></button><button class="btn quiet" id="b-put" data-t="restore"></button></div>
+    <input type="file" id="b-file" accept="application/json,.json,text/plain" hidden>
+    <form id="b-paste" hidden style="display:grid;gap:10px"><input class="plain" id="b-text" data-label="pasteHere" autocomplete="off"><div class="two"><button class="btn quiet" type="button" id="b-pick" data-t="pickFile"></button><button class="btn" type="submit" data-t="restore"></button></div></form>
+    <p id="b-err" role="alert" hidden class="err" data-t="backupBad"></p>
+  </div>
+  <div class="set">
+    <h3 data-t="reset"></h3><p data-t="resetText"></p>
+    <button class="btn quiet" id="reset"></button>
+  </div>
+</div></dialog>
+
+<dialog id="look-d" aria-labelledby="look-d-h"><div class="sheet">
+  <div class="top"><h2 id="look-d-h" data-t="lookTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="looks" id="looks"></div>
+  <div class="set" id="shake-row"><h3 data-t="shakeTitle"></h3><p id="shake-text"></p><button class="btn quiet" id="shake"></button></div>
+</div></dialog>
+<dialog id="goal-d" aria-labelledby="goal-d-h"><div class="sheet">
+  <div class="top"><h2 id="goal-d-h" data-t="goalTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <form id="goal-form" class="fields">
+    <label class="field"><span data-t="goalName"></span><input class="plain" id="g-name" maxlength="30" autocomplete="off" placeholder="Goa Trip"></label>
+    <div class="set"><h3 data-t="photoTitle"></h3><p data-t="photoText"></p>
+      <button class="btn quiet" type="button" id="g-pick" data-t="photoPick"></button><button class="link" type="button" id="g-remove" data-t="photoRemove" hidden></button>
+      <input type="file" id="g-file" accept="image/*" hidden><p class="err" id="g-err" role="alert" data-t="photoBad" hidden></p></div>
+    <button class="btn wide" type="submit" data-t="goalSave"></button>
+  </form>
+</div></dialog>
+<dialog id="luck-d" aria-labelledby="luck-d-h"><div class="sheet">
+  <div class="top"><h2 id="luck-d-h" data-t="luckTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="stage"><div class="flip" id="l-coin"><b id="l-face">?</b></div></div>
+  <p id="l-text" class="mid" role="status"></p>
+  <label class="field"><span data-t="luckMax"></span><div class="money"><b>₹</b><input id="l-max" inputmode="numeric" autocomplete="off"></div></label>
+  <div class="two one"><button class="btn quiet" id="l-again" data-t="luckAgain" hidden></button><button class="btn gold" id="l-go"></button></div>
+</div></dialog>
+<dialog id="share-d" aria-labelledby="share-d-h"><div class="sheet">
+  <div class="top"><h2 id="share-d-h" data-t="shareTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <img id="sh-pic" class="shot" data-alt="shareAlt" alt="">
+  <p class="soft mid" id="sh-text"></p>
+  <button class="btn wide" id="sh-go"></button>
+</div></dialog>
+<dialog id="jodi-d" aria-labelledby="jodi-d-h"><div class="sheet">
+  <div class="top"><h2 id="jodi-d-h" data-t="jodiSheet"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <p class="soft" data-t="jodiText"></p>
+  <form id="jodi-form" class="fields">
+    <label class="field"><span data-t="jodiName"></span><input class="plain" id="j-name" maxlength="24" autocomplete="given-name"></label>
+    <p class="err" id="j-need" role="alert" data-t="jodiNeed" hidden></p>
+    <button class="btn wide" type="submit" id="j-send"></button>
+  </form>
+  <form class="set" id="j-join"><h3 data-t="jodiPaste"></h3><p data-t="jodiPasteText"></p>
+    <input class="plain" id="j-paste" data-label="jodiPaste" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="err" id="j-err" role="alert" data-t="jodiBad" hidden></p>
+    <button class="btn quiet" type="submit" data-t="jodiAdd"></button></form>
+  <button class="link" type="button" id="j-remove" data-t="jodiRemove" hidden></button>
+</div></dialog>
+<dialog id="join-d" aria-labelledby="join-h"><div class="sheet">
+  <div class="top"><h2 id="join-h"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <p id="join-text"></p><button class="btn wide" id="join-yes"></button>
+</div></dialog>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="peek" id="peek" aria-hidden="true"><canvas id="mini"></canvas></div>
+<div class="toast" id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" data-t="undo"></button></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Chillar
+
+Chillar se lakhon tak. A free savings box challenge that fits your salary, in Hinglish and English.
+
+- **Salary check:** enter income, spending and big one-off costs to see which daily step fits.
+- **Any box, any day:** fill boxes in any order while coins drop into the jar.
+- **"I have ₹X":** splits any amount into the biggest boxes that fit.
+- **Change the step mid-way:** ₹2 until June, ₹3 from July. Filled boxes keep their amount.
+- **Jar vs bank:** shows what is filled but not yet moved to your savings account, with an optional UPI link.
+- **Looks:** Classic, Travel, Cricket, Gaming, Bollywood and Hollywood. All drawings are original.
+- **Streak:** special coins at 7, 30 and 100 days. Two missed days a month are forgiven.
+- **Lucky box, goal photo, share card, coin sounds, phone shake.**
+- **Jodi jar:** two people join their counts by sending each other a link. There is no server, so updates travel only when a link is sent.
+- **Private:** no login, no server, no bank link. The jar stays in the browser. Take a backup from Settings.
+
+Chillar only keeps count. It never holds or moves money, and it is not financial advice.
+
+## Run it
+
+```bash
+npm start      # http://localhost:8000
+npm test       # Node 20 or newer, no packages to install
+```
+
+## Put it online
+
+1. Push this folder to the `main` branch of a GitHub repository.
+2. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions**, pick the workflow and press **Run workflow** (only needed the first time).
+
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `js/logic.js` | All the maths, with tests |
+| `js/jar.js` | The glass jar and falling coins |
+| `js/fun.js` | Looks, streak, goal, lucky box, share card, jodi, phone shake |
+| `js/looks.js` | Scenes and coins for each look |
+| `js/fx.js`, `js/sound.js` | Flying coins and clinks |
+| `js/words.js` | Every word, in both languages |
+| `js/app.js` | Connects the page to the rules |
+| `sw.js` | Lets it open offline |
+
+## Credits
+
+Based on ideas and code from [365-Challenge](https://github.com/sidsharma1210/365-Challenge) by sidsharma1210 (MIT). Rebuilt by [2Square Studio](https://2squarestudio.in). MIT licence, see `LICENSE`.
