@@ -23,7 +23,7 @@ test('every word used in the scripts exists', () => {
 test('index.html holds the current words (run: npm run words)', () => {
   const html = read('index.html', 'utf8');
   assert.equal(render(html), html);
-  assert.ok(html.includes(WORDS.hi.heroText));
+  assert.ok(html.includes(WORDS.en.heroText));
 });
 
 test('pages: own canonical, one h1, valid schema, listed in the sitemap', () => {

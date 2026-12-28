@@ -1,6 +1,6 @@
 # Chillar
 
-Chillar se lakhon tak. A free savings box challenge that fits your salary, in Hinglish and English.
+A free savings box challenge that fits your salary, in English and Hinglish.
 
 - **Salary check:** enter income, spending and big one-off costs to see which daily step fits.
 - **Any box, any day:** fill boxes in any order while coins drop into the jar.
@@ -28,7 +28,7 @@ npm test       # Node 20 or newer, no packages to install
 2. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
 3. Open **Actions**, pick the workflow and press **Run workflow** (only needed the first time).
 
-After changing Hinglish words in `js/words.js`, run `npm run words` to copy them into `index.html`.
+After changing English words in `js/words.js`, run `npm run words` to copy them into `index.html`.
 
 ## Where things are
 

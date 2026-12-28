@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Chillar",
   "short_name": "Chillar",
-  "description": "Roz thoda sa daalo, jar bharte dekho.",
+  "description": "Save a little every day and watch the jar fill up.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

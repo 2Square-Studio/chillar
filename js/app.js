@@ -12,12 +12,12 @@ const inFrame = (() => { try { return self.top !== self; } catch { return true; 
 const f = L.inr;
 
 /* ---- saved state ---- */
-let app = { lang: 'hi', plan: null, upi: '', calc: {}, sound: true, name: '', look: 'classic', luck: 0, motion: false, me: null, jodi: null };
+let app = { lang: 'en', plan: null, upi: '', calc: {}, sound: true, name: '', look: 'classic', luck: 0, motion: false, me: null, jodi: null };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY));
   if (raw) app = { ...app, ...raw, plan: raw.plan && L.readBackup(JSON.stringify(raw.plan)) };
 } catch { /* first visit, or storage is off */ }
-if (!WORDS[app.lang]) app.lang = 'hi';
+if (!WORDS[app.lang]) app.lang = 'en';
 if (!Object.hasOwn(LOOKS, app.look)) app.look = 'classic';
 if (typeof app.name !== 'string') app.name = '';
 

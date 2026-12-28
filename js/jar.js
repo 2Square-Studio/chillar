@@ -33,7 +33,7 @@ export class Jar {
     this.queue = 0;
     this.still = 0;
     this.openAt = 0;                // coins wait outside until this time
-    this.tilt = 0; this.vt = 0; this.dip = 0; this.vd = 0;
+    this.tilt = 0; this.vt = 0;
     this.onHit = null;              // (force 0..1, 'coin' | 'glass', x, y in jar units)
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.outline = this.glass();
@@ -41,7 +41,8 @@ export class Jar {
     new ResizeObserver(() => { this.size(); this.draw(); }).observe(canvas);
     let last = null;
     canvas.addEventListener('pointermove', (e) => {
-      if (last && (e.buttons || e.pointerType === 'mouse')) this.shake((e.clientX - last.x) * .16, (e.clientY - last.y) * .08);
+      if (last && e.buttons) this.shake((e.clientX - last.x) * .16, (e.clientY - last.y) * .08);
+      else if (last && e.pointerType === 'mouse') this.shake(Math.max(-1.2, Math.min(1.2, (e.clientX - last.x) * .04)), 0);   // a hover only nudges
       last = { x: e.clientX, y: e.clientY };
     });
     canvas.addEventListener('pointerleave', () => { last = null; });
@@ -112,7 +113,7 @@ export class Jar {
     } else this.wake();
   }
 
-  settle() { const h = this.onHit; this.onHit = null; for (let i = 0; i < 420; i++) this.step(); this.onHit = h; this.tilt = this.vt = this.dip = this.vd = 0; this.draw(); }
+  settle() { const h = this.onHit; this.onHit = null; for (let i = 0; i < 420; i++) this.step(); this.onHit = h; this.tilt = this.vt = 0; this.draw(); }
 
   /** Keeps exactly n coins of an extra kind: earned coins, or a partner's. */
   extra(tag, n, animate = true) {
@@ -156,7 +157,10 @@ export class Jar {
   shake(dx, dy) {
     if (this.calm) return;
     const m = (v) => Math.max(-7, Math.min(7, v));
-    for (const c of this.coins) { c.px -= m(dx) * (.5 + Math.random() * .6); c.py -= Math.min(0, m(dy)) * Math.random(); }
+    for (const c of this.coins) {
+      c.px = c.x - m(c.x - c.px + m(dx) * (.5 + Math.random() * .6));
+      if (!c.air) c.py = c.y - m(c.y - c.py + Math.min(0, m(dy)) * Math.random());
+    }
     this.wake();
   }
 
@@ -199,6 +203,7 @@ export class Jar {
       }
       for (const c of cs) {
         if (c.y > FLOOR - R) c.y = FLOOR - R;
+        if (!c.air && c.y < TOP + R + 14) c.y = TOP + R + 14;   // landed coins never leave the jar
         if (c.y > 0) { const h = half(Math.min(c.y + R * .4, FLOOR - 8)) - R; c.x = Math.max(CX - h, Math.min(CX + h, c.x)); }
       }
     }
@@ -212,16 +217,15 @@ export class Jar {
       const lost = c.v - v;
       if (lost > .9 && c.y > TOP) {
         const force = Math.min(1, lost / 6), glass = c.y > FLOOR - R - 1 || Math.abs(c.x - CX) > half(Math.min(c.y, FLOOR - 40)) - R - 1.5;
-        c.air = false;
         if (lost > 1.6) { c.py = c.y + c.v * .42; c.px -= (Math.random() - .5) * lost * .3; c.a += .3; }   // bounce
-        this.vt += (c.x - CX) / 120 * force * .55; this.vd += force * .011;
+        if (c.air) this.vt += (c.x - CX) / 120 * force * .4;   // only a falling coin rocks the jar, never a hover or shake
+        c.air = false;
         this.onHit?.(force, glass ? 'glass' : 'coin', c.x, c.y);
       }
       c.v = Math.hypot(c.x - c.px, c.y - c.py);
     }
-    this.vt = (this.vt - this.tilt * .035) * .94; this.tilt += this.vt;
-    this.vd = (this.vd - this.dip * .07) * .9; this.dip += this.vd;
-    if (Math.abs(this.tilt) + Math.abs(this.vt) + Math.abs(this.dip) * 40 > .06) fastest = 1;
+    this.vt = (this.vt - this.tilt * .035) * .94; this.tilt = Math.max(-1.5, Math.min(1.5, this.tilt + this.vt));
+    if (Math.abs(this.tilt) + Math.abs(this.vt) > .06) fastest = 1;
     this.still = fastest < .13 ? this.still + 1 : 0;
   }
 
@@ -231,7 +235,7 @@ export class Jar {
     const line = dark ? '255,255,255' : '60,72,88';
     g.setTransform(this.k, 0, 0, this.k, 0, 0);
     g.clearRect(0, 0, W, H);
-    this.c.style.transform = this.calm ? '' : `rotate(${this.tilt.toFixed(3)}deg) scale(${(1 + this.dip * .6).toFixed(4)},${(1 - this.dip).toFixed(4)})`;
+    this.c.style.transform = this.calm ? '' : `rotate(${this.tilt.toFixed(3)}deg)`;
 
     const shade = g.createRadialGradient(CX, 389, 10, CX, 389, 140);
     shade.addColorStop(0, `rgba(0,0,0,${dark ? .5 : .2})`); shade.addColorStop(1, 'rgba(0,0,0,0)');
