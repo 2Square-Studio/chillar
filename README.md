@@ -28,6 +28,8 @@ npm test       # Node 20 or newer, no packages to install
 2. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
 3. Open **Actions**, pick the workflow and press **Run workflow** (only needed the first time).
 
+After changing Hinglish words in `js/words.js`, run `npm run words` to copy them into `index.html`.
+
 ## Where things are
 
 | File | What it does |
@@ -39,6 +41,7 @@ npm test       # Node 20 or newer, no packages to install
 | `js/fx.js`, `js/sound.js` | Flying coins and clinks |
 | `js/words.js` | Every word, in both languages |
 | `js/app.js` | Connects the page to the rules |
+| `365-days-saving-challenge/`, `salary-mein-kitna-bachaye/` | Guide pages for search |
 | `sw.js` | Lets it open offline |
 
 ## Credits

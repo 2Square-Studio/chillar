@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chillar</title>
-<meta name="claude:search" content="Chillar is a free savings box challenge in Hinglish and English. A person checks which daily rupee step fits a salary, then fills boxes while coins fly into an animated, clinking glass jar with travel, cricket, gaming, Bollywood or Hollywood looks. It has streak coins, a lucky box, a goal photo that clears, a share card and a two-person jodi jar. Also called a 365 day money saving challenge, gullak or piggy bank tracker.">
-<meta name="description" content="Roz thoda sa daalo, jar bharte dekho. Free savings challenge jo aapki salary mein fit ho.">
+<title>Chillar: Free 365 Days Saving Challenge in Rupees</title>
+<meta name="description" content="Roz ₹1, ₹2 ya ₹10 badhakar bachao aur jar bharte dekho. Kaunsa saving challenge aapki salary mein fit hoga, wo bhi dekho. Bina login, Hinglish mein.">
+<link rel="canonical" href="https://chillar.2squarestudio.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chillar">
+<meta property="og:title" content="Chillar se lakhon tak">
+<meta property="og:description" content="Free saving challenge jo aapki salary mein fit ho. Box kaato, jar bharte dekho.">
+<meta property="og:url" content="https://chillar.2squarestudio.in/">
+<meta property="og:image" content="https://chillar.2squarestudio.in/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sikkon se bhara Chillar ka jar">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-title" content="Chillar">
@@ -13,6 +23,22 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/logic.js">
+<link rel="modulepreload" href="js/jar.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/fun.js">
+<link rel="modulepreload" href="js/looks.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/sound.js">
+<script>try{if(JSON.parse(localStorage['chillar.v1']).plan)document.documentElement.className='has-jar'}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://2squarestudio.in/#org","name":"2Square Studio","url":"https://2squarestudio.in"},
+{"@type":"WebSite","@id":"https://chillar.2squarestudio.in/#site","url":"https://chillar.2squarestudio.in/","name":"Chillar","inLanguage":["hi-Latn","en-IN"],"publisher":{"@id":"https://2squarestudio.in/#org"}},
+{"@type":"WebApplication","@id":"https://chillar.2squarestudio.in/#app","name":"Chillar","url":"https://chillar.2squarestudio.in/","description":"Free 365 days saving challenge in rupees with an animated coin jar and a salary calculator.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"image":"https://chillar.2squarestudio.in/og.jpg","publisher":{"@id":"https://2squarestudio.in/#org"}}
+]}
+</script>
 </head>
 <body>
 <header><div>
@@ -22,21 +48,21 @@
   <button class="icon" id="open-settings" data-label="settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 </div></header>
 
-<main id="welcome" hidden>
+<main id="welcome">
   <section class="hero">
-    <h1 data-t="heroTitle"></h1>
-    <p data-t="heroText"></p>
-    <button class="btn" data-setup data-t="start"></button>
+    <h1 data-t="heroTitle">Chillar se lakhon tak.</h1>
+    <p data-t="heroText">Free 365 din ka saving challenge, rupees mein. Roz ek box kaato, jar bharte dekho, aur dekho kaunsa challenge aapki salary mein fit hoga.</p>
+    <button class="btn" data-setup data-t="start">Apna jar banao</button>
     <canvas class="jar" id="hero-jar" role="img" data-label="jarAlt"></canvas>
   </section>
 
   <section class="band"><div>
-    <h2 data-t="calcTitle"></h2>
+    <h2 data-t="calcTitle">Meri salary mein kitna bachega?</h2>
     <div class="calc">
       <div class="fields">
-        <label class="field"><span data-t="income"></span><div class="money"><b>₹</b><input id="c-income" inputmode="numeric" autocomplete="off" placeholder="40,000"></div></label>
-        <label class="field"><span data-t="spend"></span><div class="money"><b>₹</b><input id="c-spend" inputmode="numeric" autocomplete="off" placeholder="28,000"></div><small data-t="spendHint"></small></label>
-        <label class="field"><span data-t="big"></span><div class="money"><b>₹</b><input id="c-big" inputmode="numeric" autocomplete="off" placeholder="0"></div><small data-t="bigHint"></small></label>
+        <label class="field"><span data-t="income">Mahine ki income</span><div class="money"><b>₹</b><input id="c-income" inputmode="numeric" autocomplete="off" placeholder="40,000"></div></label>
+        <label class="field"><span data-t="spend">Mahine ke kharche</span><div class="money"><b>₹</b><input id="c-spend" inputmode="numeric" autocomplete="off" placeholder="28,000"></div><small data-t="spendHint">Rent, EMI, bills, khana, sab milake</small></label>
+        <label class="field"><span data-t="big">Saal ke bade kharche</span><div class="money"><b>₹</b><input id="c-big" inputmode="numeric" autocomplete="off" placeholder="0"></div><small data-t="bigHint">Shaadi, fees, udhaar wapas karna</small></label>
       </div>
       <div class="answer" aria-live="polite">
         <output id="c-step"></output>
@@ -47,38 +73,44 @@
   </div></section>
 
   <section class="how">
-    <div><h3 data-t="how1"></h3><p data-t="how1t"></p></div>
-    <div><h3 data-t="how2"></h3><p data-t="how2t"></p></div>
-    <div><h3 data-t="how3"></h3><p data-t="how3t"></p></div>
+    <div><h3 data-t="how1">Koi bhi box, kabhi bhi</h3><p data-t="how1t">Aaj ₹2 wala, kal ₹100 wala. Order zaroori nahi, bas saare box kaatne hain.</p></div>
+    <div><h3 data-t="how2">Paisa daalo, box khud chunenge</h3><p data-t="how2t">Salary aayi? Amount likho. Sabse bade box pehle kat jaayenge.</p></div>
+    <div><h3 data-t="how3">Beech mein step badlo</h3><p data-t="how3t">June tak ₹2, July se ₹3. Purane box waise ke waise rahenge.</p></div>
+  </section>
+
+  <section class="faq">
+    <h2 data-t="faqTitle">Log ye poochte hain</h2>
+    <div><div><h3 data-t="q1">365 days saving challenge mein kitna paisa jama hota hai?</h3><p data-t="a1">Roz ₹1 badhao toh saal mein ₹66,795. ₹2 par ₹1,33,590, ₹5 par ₹3,33,975 aur ₹10 par ₹6,67,950.</p></div><div><h3 data-t="q2">Ek din chhoot jaaye toh?</h3><p data-t="a2">Kuch nahi hota. Box kisi bhi din aur kisi bhi order mein kaat sakte ho. Streak bhi mahine mein 2 din ki chhutti deti hai.</p></div><div><h3 data-t="q3">Kya Chillar mera paisa rakhta hai?</h3><p data-t="a3">Nahi. Paisa aap khud apne savings account mein daalte ho. Chillar sirf ginti rakhta hai, bina login aur bina bank link ke.</p></div><div><h3 data-t="q4">Kya ye sach mein free hai?</h3><p data-t="a4">Haan. Na fees hai, na ads. Browser mein chalta hai, aur ek baar khulne ke baad internet ke bina bhi.</p></div></div>
+    <p class="more"><b data-t="guides">Aur samajhna hai?</b> <a href="365-days-saving-challenge/" data-t="g1">365 days saving challenge ka chart</a> <a href="salary-mein-kitna-bachaye/" data-t="g2">Salary mein se kitna bachana chahiye?</a></p>
   </section>
 
   <section class="promise">
-    <h2 data-t="safe"></h2><p data-t="safeText"></p>
-    <button class="btn" data-setup data-t="start"></button>
+    <h2 data-t="safe">Paisa aapke paas hi rehta hai.</h2><p data-t="safeText">Chillar sirf ginti rakhta hai. Koi login nahi, koi bank link nahi. Sab kuch aapke phone mein rehta hai.</p>
+    <button class="btn" data-setup data-t="start">Apna jar banao</button>
   </section>
 </main>
 
 <main id="home" class="home" hidden>
   <section class="pot">
     <img class="scene" id="scene" alt="" hidden>
-    <h1 class="sr">Chillar</h1>
+    <h2 class="sr">Chillar</h2>
     <canvas class="jar" id="jar" role="img" data-label="jarAlt"></canvas>
     <div class="total" id="saved">₹0</div>
     <p class="soft" id="of"></p>
-    <div class="acts"><button class="btn quiet" id="a-look" data-t="look"></button><button class="btn quiet" id="a-share" data-t="share"></button><button class="btn quiet" id="a-jodi" data-t="jodi"></button></div>
+    <div class="acts"><button class="btn quiet" id="a-look" data-t="look">Look</button><button class="btn quiet" id="a-share" data-t="share">Share</button><button class="btn quiet" id="a-jodi" data-t="jodi">Jodi</button></div>
   </section>
 
   <section class="card today">
     <div><h3 id="today-title"></h3><p class="soft" id="today-text"></p></div>
     <button class="btn wide" id="today-btn"></button>
-    <button class="btn quiet wide" id="luck" data-t="luck"></button>
+    <button class="btn quiet wide" id="luck" data-t="luck">Kismat aazmao</button>
   </section>
 
   <section class="card pour">
-    <h3 data-t="pourTitle"></h3>
+    <h3 data-t="pourTitle">Mere paas itna paisa hai</h3>
     <form id="pour" autocomplete="off">
       <div class="money"><b>₹</b><input id="pour-in" inputmode="numeric" placeholder="500" data-label="pourTitle"></div>
-      <button class="btn" data-t="pourBtn" id="pour-btn" disabled></button>
+      <button class="btn" data-t="pourBtn" id="pour-btn" disabled>Baant do</button>
     </form>
     <p class="soft" id="pour-text" aria-live="polite"></p>
   </section>
@@ -93,17 +125,17 @@
   <section class="card duo" id="jodi-card" hidden>
     <h3 id="j-title"></h3><div class="sumup num" id="j-total"></div><p class="soft" id="j-of"></p>
     <div class="bar" aria-hidden="true"><i id="j-me"></i><i id="j-them"></i></div><p id="j-names"></p>
-    <button class="btn quiet wide" id="j-open" data-t="jodiOpen"></button>
+    <button class="btn quiet wide" id="j-open" data-t="jodiOpen">Update bhejo ya jodo</button>
   </section>
 
   <section class="card bank" id="bank">
     <h3 id="bank-title"></h3><p class="soft" id="bank-text"></p>
-    <div class="row" id="bank-row"><a class="btn quiet" id="bank-upi" data-t="openUpi" hidden></a><button class="btn" id="bank-done" data-t="banked"></button></div>
-    <small id="bank-hint" data-t="upiHint" hidden></small>
+    <div class="row" id="bank-row"><a class="btn quiet" id="bank-upi" data-t="openUpi" hidden>UPI app kholo</a><button class="btn" id="bank-done" data-t="banked">Daal diya</button></div>
+    <small id="bank-hint" data-t="upiHint" hidden>App na khule ya payment ruk jaaye, toh apne UPI app se khud ko bhej do.</small>
   </section>
 
   <section class="card">
-    <div class="head"><h3 data-t="boxesTitle"></h3><span class="soft num" id="count"></span></div>
+    <div class="head"><h3 data-t="boxesTitle">Saare box</h3><span class="soft num" id="count"></span></div>
     <div class="months" id="months"></div>
     <p class="soft num" id="month-sum" style="margin:-4px 0 12px;font-size:15px"></p>
     <div class="boxes" id="boxes"></div>
@@ -111,91 +143,91 @@
 </main>
 
 <footer>
-  <p data-t="footPrivacy"></p>
-  <p><span data-t="madeBy"></span> <a href="https://2squarestudio.in" target="_blank" rel="noopener">2Square Studio</a></p>
+  <p data-t="footPrivacy">Aapka data sirf is browser mein hai.</p>
+  <p><span data-t="madeBy">Banane wale:</span> <a href="https://2squarestudio.in" target="_blank" rel="noopener">2Square Studio</a></p>
 </footer>
 
 <dialog id="setup" aria-labelledby="setup-h"><form class="sheet" method="dialog">
-  <div class="top"><h2 id="setup-h" data-t="setupTitle"></h2><button class="close" value="no" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
-  <fieldset><legend data-t="stepQ"></legend><div class="pick" id="s-steps"></div><div class="money" id="s-own-row" style="margin-top:10px" hidden><b>₹</b><input id="s-own" inputmode="numeric" autocomplete="off" placeholder="2,500" data-label="ownStep"></div></fieldset>
-  <fieldset><legend data-t="daysQ"></legend><div class="pick" id="s-days"></div></fieldset>
-  <label class="field"><span data-t="startQ"></span><input class="plain" type="date" id="s-start" required></label>
+  <div class="top"><h2 id="setup-h" data-t="setupTitle">Naya jar</h2><button class="close" value="no" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <fieldset><legend data-t="stepQ">Roz kitna badhana hai?</legend><div class="pick" id="s-steps"></div><div class="money" id="s-own-row" style="margin-top:10px" hidden><b>₹</b><input id="s-own" inputmode="numeric" autocomplete="off" placeholder="2,500" data-label="ownStep"></div></fieldset>
+  <fieldset><legend data-t="daysQ">Kitne din?</legend><div class="pick" id="s-days"></div></fieldset>
+  <label class="field"><span data-t="startQ">Kab se?</span><input class="plain" type="date" id="s-start" required></label>
   <div class="sum" aria-live="polite"><b id="s-total"></b><p id="s-text"></p><p id="s-warn" hidden></p></div>
-  <button class="btn wide" id="s-go" type="submit" data-t="create"></button>
+  <button class="btn wide" id="s-go" type="submit" data-t="create">Jar banao</button>
 </form></dialog>
 
 <dialog id="settings" aria-labelledby="settings-h"><div class="sheet">
-  <div class="top"><h2 id="settings-h" data-t="settings"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="top"><h2 id="settings-h" data-t="settings">Settings</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <form id="step-form" style="display:grid;gap:12px">
-    <h3 data-t="changeStep"></h3><p class="soft" style="font-size:15px" data-t="changeStepText"></p>
+    <h3 data-t="changeStep">Step badlo</h3><p class="soft" style="font-size:15px" data-t="changeStepText">Kate hue box apne purane amount par rahenge.</p>
     <ul class="list" id="step-list"></ul>
     <div class="two">
-      <label class="field"><span data-t="newStep"></span><div class="money"><b>₹</b><input id="n-step" inputmode="numeric" required autocomplete="off"></div></label>
-      <label class="field"><span data-t="fromDate"></span><input class="plain" type="date" id="n-from" required></label>
+      <label class="field"><span data-t="newStep">Naya step</span><div class="money"><b>₹</b><input id="n-step" inputmode="numeric" required autocomplete="off"></div></label>
+      <label class="field"><span data-t="fromDate">Kis date se</span><input class="plain" type="date" id="n-from" required></label>
     </div>
     <p id="n-text" class="soft" style="font-size:15px" aria-live="polite"></p>
-    <button class="btn" type="submit" data-t="saveStep"></button>
+    <button class="btn" type="submit" data-t="saveStep">Step save karo</button>
   </form>
   <form class="set" id="upi-form">
-    <h3 data-t="upiTitle"></h3><p data-t="upiText"></p>
+    <h3 data-t="upiTitle">Savings account ki UPI ID</h3><p data-t="upiText">Optional. Isse "UPI app kholo" button aa jaayega. ID sirf aapke phone mein rahegi.</p>
     <input class="plain" id="upi" inputmode="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="naam@oksbi" data-label="upiTitle">
-    <p id="upi-err" role="alert" hidden class="err" data-t="upiBad"></p>
-    <button class="btn quiet" type="submit" data-t="saveUpi"></button>
+    <p id="upi-err" role="alert" hidden class="err" data-t="upiBad">UPI ID naam@bank jaisi honi chahiye.</p>
+    <button class="btn quiet" type="submit" data-t="saveUpi">UPI ID save karo</button>
   </form>
   <div class="set">
-    <h3 data-t="backup"></h3><p data-t="backupText"></p>
-    <div class="two"><button class="btn quiet" id="b-get"></button><button class="btn quiet" id="b-put" data-t="restore"></button></div>
+    <h3 data-t="backup">Backup</h3><p data-t="backupText">Browser ka data delete hua toh jar bhi chala jaayega. Hafte mein ek baar backup le lo. Goal ki photo isme nahi aati.</p>
+    <div class="two"><button class="btn quiet" id="b-get"></button><button class="btn quiet" id="b-put" data-t="restore">Wapas lao</button></div>
     <input type="file" id="b-file" accept="application/json,.json,text/plain" hidden>
-    <form id="b-paste" hidden style="display:grid;gap:10px"><input class="plain" id="b-text" data-label="pasteHere" autocomplete="off"><div class="two"><button class="btn quiet" type="button" id="b-pick" data-t="pickFile"></button><button class="btn" type="submit" data-t="restore"></button></div></form>
-    <p id="b-err" role="alert" hidden class="err" data-t="backupBad"></p>
+    <form id="b-paste" hidden style="display:grid;gap:10px"><input class="plain" id="b-text" data-label="pasteHere" autocomplete="off"><div class="two"><button class="btn quiet" type="button" id="b-pick" data-t="pickFile">File chuno</button><button class="btn" type="submit" data-t="restore">Wapas lao</button></div></form>
+    <p id="b-err" role="alert" hidden class="err" data-t="backupBad">Ye Chillar ka backup nahi lag raha. Jar waisa hi hai.</p>
   </div>
   <div class="set">
-    <h3 data-t="reset"></h3><p data-t="resetText"></p>
+    <h3 data-t="reset">Naye sire se</h3><p data-t="resetText">Jar aur saari progress delete ho jaayegi.</p>
     <button class="btn quiet" id="reset"></button>
   </div>
 </div></dialog>
 
 <dialog id="look-d" aria-labelledby="look-d-h"><div class="sheet">
-  <div class="top"><h2 id="look-d-h" data-t="lookTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="top"><h2 id="look-d-h" data-t="lookTitle">Jar ka look</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <div class="looks" id="looks"></div>
-  <div class="set" id="shake-row"><h3 data-t="shakeTitle"></h3><p id="shake-text"></p><button class="btn quiet" id="shake"></button></div>
+  <div class="set" id="shake-row"><h3 data-t="shakeTitle">Phone hilao, sikke khankao</h3><p id="shake-text"></p><button class="btn quiet" id="shake"></button></div>
 </div></dialog>
 <dialog id="goal-d" aria-labelledby="goal-d-h"><div class="sheet">
-  <div class="top"><h2 id="goal-d-h" data-t="goalTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="top"><h2 id="goal-d-h" data-t="goalTitle">Mera goal</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <form id="goal-form" class="fields">
-    <label class="field"><span data-t="goalName"></span><input class="plain" id="g-name" maxlength="30" autocomplete="off" placeholder="Goa Trip"></label>
-    <div class="set"><h3 data-t="photoTitle"></h3><p data-t="photoText"></p>
-      <button class="btn quiet" type="button" id="g-pick" data-t="photoPick"></button><button class="link" type="button" id="g-remove" data-t="photoRemove" hidden></button>
-      <input type="file" id="g-file" accept="image/*" hidden><p class="err" id="g-err" role="alert" data-t="photoBad" hidden></p></div>
-    <button class="btn wide" type="submit" data-t="goalSave"></button>
+    <label class="field"><span data-t="goalName">Goal ka naam</span><input class="plain" id="g-name" maxlength="30" autocomplete="off" placeholder="Goa Trip"></label>
+    <div class="set"><h3 data-t="photoTitle">Goal ki photo</h3><p data-t="photoText">Shuru mein dhundhli, jar bharne par saaf. Photo aapke phone mein hi rehti hai aur backup mein nahi jaati.</p>
+      <button class="btn quiet" type="button" id="g-pick" data-t="photoPick">Photo chuno</button><button class="link" type="button" id="g-remove" data-t="photoRemove" hidden>Photo hatao</button>
+      <input type="file" id="g-file" accept="image/*" hidden><p class="err" id="g-err" role="alert" data-t="photoBad" hidden>Ye photo nahi lag payi. Koi doosri photo chuno.</p></div>
+    <button class="btn wide" type="submit" data-t="goalSave">Goal save karo</button>
   </form>
 </div></dialog>
 <dialog id="luck-d" aria-labelledby="luck-d-h"><div class="sheet">
-  <div class="top"><h2 id="luck-d-h" data-t="luckTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="top"><h2 id="luck-d-h" data-t="luckTitle">Kismat ka box</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <div class="stage"><div class="flip" id="l-coin"><b id="l-face">?</b></div></div>
   <p id="l-text" class="mid" role="status"></p>
-  <label class="field"><span data-t="luckMax"></span><div class="money"><b>₹</b><input id="l-max" inputmode="numeric" autocomplete="off"></div></label>
-  <div class="two one"><button class="btn quiet" id="l-again" data-t="luckAgain" hidden></button><button class="btn gold" id="l-go"></button></div>
+  <label class="field"><span data-t="luckMax">Isse zyada ka na nikle</span><div class="money"><b>₹</b><input id="l-max" inputmode="numeric" autocomplete="off"></div></label>
+  <div class="two one"><button class="btn quiet" id="l-again" data-t="luckAgain" hidden>Phir se</button><button class="btn gold" id="l-go"></button></div>
 </div></dialog>
 <dialog id="share-d" aria-labelledby="share-d-h"><div class="sheet">
-  <div class="top"><h2 id="share-d-h" data-t="shareTitle"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <div class="top"><h2 id="share-d-h" data-t="shareTitle">Apna jar dikhao</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <img id="sh-pic" class="shot" data-alt="shareAlt" alt="">
   <p class="soft mid" id="sh-text"></p>
   <button class="btn wide" id="sh-go"></button>
 </div></dialog>
 <dialog id="jodi-d" aria-labelledby="jodi-d-h"><div class="sheet">
-  <div class="top"><h2 id="jodi-d-h" data-t="jodiSheet"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
-  <p class="soft" data-t="jodiText"></p>
+  <div class="top"><h2 id="jodi-d-h" data-t="jodiSheet">Jodi jar</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <p class="soft" data-t="jodiText">Dost ya partner ke saath ek jar. Dono apna paisa apne paas rakhte ho, bas ginti milti hai. Update apne aap nahi hota: naya link bhejoge tab dikhega.</p>
   <form id="jodi-form" class="fields">
-    <label class="field"><span data-t="jodiName"></span><input class="plain" id="j-name" maxlength="24" autocomplete="given-name"></label>
-    <p class="err" id="j-need" role="alert" data-t="jodiNeed" hidden></p>
+    <label class="field"><span data-t="jodiName">Aapka naam</span><input class="plain" id="j-name" maxlength="24" autocomplete="given-name"></label>
+    <p class="err" id="j-need" role="alert" data-t="jodiNeed" hidden>Pehle apna naam likho.</p>
     <button class="btn wide" type="submit" id="j-send"></button>
   </form>
-  <form class="set" id="j-join"><h3 data-t="jodiPaste"></h3><p data-t="jodiPasteText"></p>
+  <form class="set" id="j-join"><h3 data-t="jodiPaste">Unka link aaya hai?</h3><p data-t="jodiPasteText">Link kholo, ya yahan paste karo. Link mein naam aur jama amount hota hai, isliye sirf bharose wale ko bhejo.</p>
     <input class="plain" id="j-paste" data-label="jodiPaste" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p class="err" id="j-err" role="alert" data-t="jodiBad" hidden></p>
-    <button class="btn quiet" type="submit" data-t="jodiAdd"></button></form>
-  <button class="link" type="button" id="j-remove" data-t="jodiRemove" hidden></button>
+    <p class="err" id="j-err" role="alert" data-t="jodiBad" hidden>Ye jodi ka sahi link nahi hai. Unse dobara mangwao.</p>
+    <button class="btn quiet" type="submit" data-t="jodiAdd">Jodi banao</button></form>
+  <button class="link" type="button" id="j-remove" data-t="jodiRemove" hidden>Jodi hatao</button>
 </div></dialog>
 <dialog id="join-d" aria-labelledby="join-h"><div class="sheet">
   <div class="top"><h2 id="join-h"></h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
@@ -204,7 +236,7 @@
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="peek" id="peek" aria-hidden="true"><canvas id="mini"></canvas></div>
-<div class="toast" id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" data-t="undo"></button></div>
+<div class="toast" id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" data-t="undo">Undo</button></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

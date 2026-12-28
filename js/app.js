@@ -91,6 +91,7 @@ let heroJar, jar;
 function show() {
   words();
   const has = !!app.plan;
+  document.documentElement.classList.remove('has-jar');
   $('welcome').hidden = has;
   $('home').hidden = !has;
   $('open-settings').hidden = !has;

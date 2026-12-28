@@ -61,6 +61,29 @@ main{display:block}
 footer{padding:30px 20px calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--soft)}
 footer p+p{margin-top:4px}footer a{display:inline-block;padding:4px 0}
 
+.faq{max-width:980px;margin:auto;padding:0 20px 84px}.faq>div{display:grid;gap:28px;margin-top:28px}
+.faq div p{color:var(--soft);margin-top:6px;max-width:34em}.more{margin-top:40px;display:grid;gap:4px;justify-items:start}.more a{padding:8px 0;font-weight:550}
+.has-jar #welcome{display:none}
+
+/* guides */
+.guide{max-width:720px;margin:auto;padding:30px 20px 70px}
+.guide h1{font-size:clamp(36px,9.5vw,60px);line-height:1.05}
+.guide h2{font-size:clamp(26px,6.4vw,34px);margin:52px 0 12px}
+.guide p,.guide li{max-width:36em}.guide p+p,.guide ul+p,.guide .wide+p{margin-top:14px}
+.guide .by{color:var(--soft);font-size:15px;margin:14px 0 26px}
+.guide .lead{font-size:20px;line-height:1.42;letter-spacing:-.018em}
+.guide ul,.guide ol{padding-left:1.2em;margin:12px 0}.guide li{margin:6px 0}
+.guide .btn{margin-top:20px}
+.wide{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--soft);font-size:15px;padding-bottom:8px}
+th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-size:15px}
+.picker{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:18px 0}.picker .field{flex:1 1 140px}
+.sheet365{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.sheet365 span{aspect-ratio:1;display:grid;place-items:center;background:var(--panel);border-radius:10px}
+@media print{header,footer,.guide>:not(.print),.picker{display:none!important}.guide{max-width:none;padding:0}.print h2{margin:0 0 8px;font-size:20px}.sheet365{grid-template-columns:repeat(19,1fr);gap:2px;font-size:8.5px;color:#000}.sheet365 span{border:1px solid #888;border-radius:3px;background:#fff}}
+
 /* the jar at home */
 .home{max-width:1080px;margin:auto;padding:0 20px 40px;display:grid;gap:14px}
 .pot{text-align:center}
@@ -173,7 +196,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:15px;font-weight
 
 @media(min-width:760px){
   .calc{grid-template-columns:1fr 1fr;gap:56px}
-  .how{grid-template-columns:repeat(3,1fr)}
+  .how{grid-template-columns:repeat(3,1fr)}.faq>div{grid-template-columns:1fr 1fr;gap:34px 48px}
   .home{grid-template-columns:5fr 7fr;gap:14px 40px;align-items:start;padding-top:14px}
   .pot{position:sticky;top:76px;grid-row:1/12}
   .pot .jar{width:100%}
