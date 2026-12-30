@@ -181,6 +181,7 @@ $('setup').querySelector('form').addEventListener('submit', (e) => {
   save();
   navigator.storage?.persist?.().catch(() => {});
   $('setup').close();
+  window.umami?.track?.('jar-made'); // the name only: never the step, dates or amounts
   show();
   scrollTo(0, 0);
 });

@@ -15,6 +15,15 @@ test('both languages have the same words, and the page uses only those', () => {
   for (const [, k] of read('index.html', 'utf8').matchAll(/data-(?:t|label|alt)="(\w+)"/g)) assert.ok(k in WORDS.hi, k);
 });
 
+test('every page counts visits, and never sends what follows the # (Jodi links hold a name and an amount)', () => {
+  for (const p of ['index.html', '365-days-saving-challenge/index.html', 'salary-mein-kitna-bachaye/index.html']) {
+    const tags = read(p, 'utf8').match(/<script[^>]*umami[^>]*>/g) ?? [];
+    assert.equal(tags.length, 1, p);
+    assert.match(tags[0], /data-exclude-hash="true"/, p);
+    assert.match(tags[0], /data-domains="chillar\.2squarestudio\.in"/, p);
+  }
+});
+
 test('every word used in the scripts exists', () => {
   const code = ['js/app.js', 'js/fun.js'].map((f) => read(f, 'utf8')).join('');
   for (const [, k] of code.matchAll(/\bw\('(\w+)'/g)) assert.ok(k in WORDS.hi, k);
