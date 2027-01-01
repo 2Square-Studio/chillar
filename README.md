@@ -11,7 +11,7 @@ A free savings box challenge that fits your salary, in English and Hinglish.
 - **Streak:** special coins at 7, 30 and 100 days. Two missed days a month are forgiven.
 - **Lucky box, goal photo, share card, coin sounds, phone shake.**
 - **Jodi jar:** two people join their counts by sending each other a link. There is no server, so updates travel only when a link is sent.
-- **Private:** no login, no server, no bank link. The jar stays in the browser. Umami counts visits and new jars, without names, amounts or cookies. Take a backup from Settings.
+- **Private:** no login, no server, no bank link. The jar stays in the browser. Umami counts visits, new jars and chart downloads, without names, amounts or cookies. Take a backup from Settings.
 
 Chillar only keeps count. It never holds or moves money, and it is not financial advice.
 

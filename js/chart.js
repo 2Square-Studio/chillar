@@ -9,3 +9,8 @@ step.addEventListener('input', () => {
   document.getElementById('total').textContent = `Total: ${inr(66795 * (n || 1))}`;
 });
 document.getElementById('print').onclick = () => window.print();
+
+/* Counts which chart was downloaded. Done here and not with Umami's HTML attributes, because those open the link instead of saving it. */
+for (const a of document.querySelectorAll('.pdfs a')) {
+  a.addEventListener('click', () => window.umami?.track?.(`chart-pdf-${a.href.match(/(\d+)-rupee\.pdf$/)[1]}`));
+}
