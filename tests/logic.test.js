@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../js/logic.js';
+import * as M from '../js/money.js';
+import { readRates } from '../js/rates.js';
 
 const plan = (o = {}) => L.newPlan({ start: '2027-01-01', days: 365, step: 2, ...o });
 const sumOf = (p, days) => days.reduce((t, d) => t + L.boxAmount(p, d), 0);
@@ -126,4 +128,55 @@ test('jodi card survives a link, and rubbish is refused', () => {
   assert.deepEqual(L.readJodi(`https://x.in/chillar/#jodi-${code}`), j);
   assert.deepEqual(L.readJodi(` ${code}\n`), j);
   for (const bad of ['', 'hello', 'https://x.in/', code.slice(0, 30), L.jodiCode({ ...j, saved: 1e9 }), L.jodiCode({ ...j, name: '  ' }), L.jodiCode({ ...j, saved: '<b>' })]) assert.equal(L.readJodi(bad), null);
+});
+
+test('money: rupees are unchanged, cents never round away', () => {
+  assert.equal(M.money(133590), L.inr(133590));
+  assert.deepEqual(['USD', 'AED', 'JPY', 'NPR'].map((c) => M.money(133590, c)), ['$1,335.90', 'AED\u00a01,335.90', '¥133,590', 'Rs\u00a01,33,590']);
+  assert.equal(M.money(500, 'USD'), '$5');
+  assert.deepEqual([9999, 36500, 365000, 36500000].map((n) => M.small(n)), [9999, 36500, 365000, 36500000].map(L.short));
+  assert.deepEqual([5, 365, 3650000, 365000000].map((n) => M.small(n, 'USD')), ['0.05', '3.65', '36.5K', '3.65M']);
+  assert.equal(L.summary(plan({ step: 1, cur: 'USD' }), '2027-01-01').goal, 66795); // the penny challenge: $667.95
+  for (const c of Object.values(M.CUR)) assert.ok(c.steps.every((s) => Number.isInteger(s) && s <= L.MAX_STEP));
+});
+
+test('typing money in rupees and in dollars', () => {
+  assert.deepEqual(['1234567', '12.5', '0', ''].map((s) => M.typed(s)), ['12,34,567', '125', '', '']);
+  assert.deepEqual(['1234.567', '.5', '12.', '0.05', '1,234'].map((s) => M.typed(s, 'USD')), ['1,234.56', '0.5', '12.', '0.05', '1,234']);
+  assert.deepEqual(['1,234.56', '0.05', '19.99', '0.29', ''].map((s) => M.units(s, 'USD')), [123456, 5, 1999, 29, 0]);
+  assert.equal(M.units('1,00,000'), 100000);
+  for (const n of [1, 29, 12345, 100000]) for (const c of Object.keys(M.CUR)) assert.equal(M.units(M.plain(n, c), c), n);
+});
+
+test('rupee examples in the words turn into the chosen currency', () => {
+  assert.equal(M.inWords('₹2 saves ₹1,33,590 in rupees', 'USD'), '$0.02 saves $1,335.90 in US dollars');
+  assert.equal(M.inWords('₹2 par ₹1,33,590, ₹5 par', 'USD'), '$0.02 par $1,335.90, $0.05 par');
+  assert.equal(M.inWords('₹2 in rupees', 'INR'), '₹2 in rupees');
+});
+
+test('old jars are in rupees, and a jar keeps its currency in a backup and a pair link', () => {
+  const { cur, ...old } = plan();
+  assert.equal(L.readBackup(JSON.stringify(old)).cur, 'INR');
+  assert.equal(L.readBackup(JSON.stringify(plan({ cur: 'USD' }))).cur, 'USD');
+  assert.equal(L.readBackup(JSON.stringify(plan({ cur: 'XXX' }))), null);
+  assert.equal(L.readBackup(JSON.stringify(plan({ cur: 'toString' }))), null);
+  const j = { id: 'ab12cd', name: 'Sam', saved: 420, goal: 66795, date: '2027-01-09', cur: 'USD' };
+  assert.deepEqual(L.readJodi(L.jodiCode(j)), j);
+  assert.equal(L.readJodi(L.jodiCode({ ...j, cur: 'XXX' })), null);
+});
+
+test('exchange rates: converts both ways, refuses a broken answer', () => {
+  const list = Object.keys(M.CUR).map((quote) => ({ date: '2027-01-01', base: 'USD', quote, rate: quote === 'INR' ? 93.54 : 2 })), got = readRates(list);
+  assert.equal(got.date, '2027-01-01');
+  assert.equal(M.convert(100, 'USD', 'INR', got.rates), 94);      // one dollar
+  assert.equal(M.convert(9354, 'INR', 'USD', got.rates), 10000);  // is $100
+  assert.equal(M.convert(7, 'INR', 'INR', null), 7);
+  assert.equal(M.convert(7, 'INR', 'USD', null), null);
+  assert.equal(M.oneIs('USD', 'INR', got.rates), '₹93.54');
+  assert.equal(M.oneIs('INR', 'USD', got.rates), '$0.0107');
+  for (const bad of [null, {}, [], list.slice(1), list.map((x) => ({ ...x, rate: x.quote === 'INR' ? 0 : x.rate }))]) assert.equal(readRates(bad), null);
+});
+
+test('the time zone only gives a suggestion', () => {
+  assert.deepEqual(['Asia/Kolkata', 'America/New_York', 'America/Toronto', 'Europe/London', 'Asia/Dubai', 'Moon/Base', ''].map(M.guess), [null, 'USD', 'CAD', 'GBP', 'AED', null, null]);
 });

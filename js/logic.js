@@ -1,7 +1,7 @@
-/** Pure rules: no DOM, no storage. Every amount is a whole rupee. */
+/** Pure rules: no DOM, no storage. Every amount is a whole unit of the jar's currency: a rupee, or a cent (see money.js). */
+import { isCur } from './money.js';
 
 export const VERSION = 1;
-export const STEPS = [1, 2, 3, 5, 10, 50, 100, 1000];
 export const MAX_STEP = 100000;
 const DAY_MS = 86400000;
 
@@ -18,8 +18,8 @@ export const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 /** Short form for a small box: 36,500 is 36.5K, 3,65,000 is 3.65L. */
 export const short = (n) => (n < 10000 ? n.toLocaleString('en-IN') : n < 1e5 ? `${+(n / 1000).toFixed(1)}K` : n < 1e7 ? `${+(n / 1e5).toFixed(2)}L` : `${+(n / 1e7).toFixed(2)}Cr`);
 
-export function newPlan({ start, days, step }) {
-  return { version: VERSION, start, days, steps: [{ from: 1, step }], done: {}, banked: 0 };
+export function newPlan({ start, days, step, cur = 'INR' }) {
+  return { version: VERSION, cur, start, days, steps: [{ from: 1, step }], done: {}, banked: 0 };
 }
 
 /** The step in force on a box. `steps` is sorted by `from`. */
@@ -132,6 +132,7 @@ export function readBackup(text) {
   try { p = JSON.parse(text); } catch { return null; }
   const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
   if (!p || p.version !== VERSION || !isDate(p.start) || !int(p.days, 1, 366)) return null;
+  if (p.cur !== undefined && !isCur(p.cur)) return null; // jars made before currencies are in rupees
   if (!Array.isArray(p.steps) || !p.steps.length || p.steps[0]?.from !== 1) return null;
   if (!p.steps.every((x, i) => int(x?.from, 1, p.days) && int(x.step, 1, MAX_STEP) && (!i || x.from > p.steps[i - 1].from))) return null;
   if (!p.done || typeof p.done !== 'object' || !int(p.banked, 0, 1e12)) return null;
@@ -140,7 +141,7 @@ export function readBackup(text) {
     if (!int(Number(k), 1, p.days) || !int(v?.amount, 1, 366 * MAX_STEP) || !isDate(v.date)) return null;
     done[Number(k)] = { amount: v.amount, date: v.date };
   }
-  return { version: VERSION, start: p.start, days: p.days, steps: p.steps.map(({ from, step }) => ({ from, step })), done, banked: p.banked };
+  return { version: VERSION, cur: p.cur ?? 'INR', start: p.start, days: p.days, steps: p.steps.map(({ from, step }) => ({ from, step })), done, banked: p.banked };
 }
 
 /**
@@ -177,22 +178,22 @@ export function mystery(plan, max, rand = Math.random) {
 }
 
 /* ---- jodi: a small card about one jar, sent as a link or code. No server is involved. ---- */
-export function jodiCode({ id, name, saved, goal, date }) {
-  const bytes = new TextEncoder().encode(JSON.stringify([1, id, name, saved, goal, date]));
+export function jodiCode({ id, name, saved, goal, date, cur = 'INR' }) {
+  const bytes = new TextEncoder().encode(JSON.stringify([1, id, name, saved, goal, date, ...(cur === 'INR' ? [] : [cur])]));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 export function cleanJodi(j) {
   const ok = j && /^[a-z0-9]{4,24}$/.test(j.id) && typeof j.name === 'string' && isDate(j.date)
-    && Number.isInteger(j.saved) && Number.isInteger(j.goal) && j.saved >= 0 && j.goal > 0 && j.goal <= 1e12 && j.saved <= j.goal;
+    && Number.isInteger(j.saved) && Number.isInteger(j.goal) && j.saved >= 0 && j.goal > 0 && j.goal <= 1e12 && j.saved <= j.goal && (j.cur === undefined || isCur(j.cur));
   const name = ok && j.name.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 24);
-  return name ? { id: j.id, name, saved: j.saved, goal: j.goal, date: j.date } : null;
+  return name ? { id: j.id, name, saved: j.saved, goal: j.goal, date: j.date, ...(j.cur && j.cur !== 'INR' ? { cur: j.cur } : {}) } : null;
 }
 export function readJodi(text) {
   const m = /(?:#jodi-|^)([A-Za-z0-9_-]{20,600})$/.exec(String(text).trim());
   if (!m) return null;
   try {
     const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-    const [v, id, name, saved, goal, date] = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-    return v === 1 ? cleanJodi({ id, name, saved, goal, date }) : null;
+    const [v, id, name, saved, goal, date, cur] = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    return v === 1 ? cleanJodi({ id, name, saved, goal, date, cur }) : null;
   } catch { return null; }
 }

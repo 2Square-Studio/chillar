@@ -22,11 +22,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/styles.css?v=8">
+<link rel="stylesheet" href="css/styles.css?v=9">
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/logic.js">
 <link rel="modulepreload" href="js/jar.js">
 <link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/money.js">
+<link rel="modulepreload" href="js/rates.js">
 <link rel="modulepreload" href="js/fun.js">
 <link rel="modulepreload" href="js/looks.js">
 <link rel="modulepreload" href="js/fx.js">
@@ -45,6 +47,7 @@
 <body>
 <header><div>
   <span class="logo">Chillar</span>
+  <button class="icon" id="money" data-label="curTitle">₹</button>
   <button class="icon" id="lang" aria-label="Hinglish mein dekho">हिं</button>
   <button class="icon" id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" stroke-linejoin="round"/><path class="s-on" d="M15.5 9.2a4 4 0 010 5.6M18.2 6.6a7.6 7.6 0 010 10.8"/><path class="s-off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg></button>
   <button class="icon" id="open-settings" data-label="settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
@@ -55,6 +58,7 @@
     <h1 data-t="heroTitle">Small change adds up.</h1>
     <p data-t="heroText">A free 365 day saving challenge in rupees. Fill one box a day, watch the jar fill up, and see which challenge fits your salary.</p>
     <button class="btn" data-setup data-t="start">Make your jar</button>
+    <p class="near"><button class="link" id="near" type="button" hidden></button></p>
     <canvas class="jar" id="hero-jar" role="img" data-label="jarAlt"></canvas>
   </section>
 
@@ -82,7 +86,7 @@
 
   <section class="faq">
     <h2 data-t="faqTitle">Common questions</h2>
-    <div><div><h3 data-t="q1">How much does the 365 day saving challenge save?</h3><p data-t="a1">Going up by ₹1 a day saves ₹66,795 in a year. ₹2 saves ₹1,33,590, ₹5 saves ₹3,33,975 and ₹10 saves ₹6,67,950.</p></div><div><h3 data-t="q2">What if I miss a day?</h3><p data-t="a2">Nothing breaks. Fill boxes on any day and in any order. The streak also forgives 2 missed days a month.</p></div><div><h3 data-t="q3">Does Chillar hold my money?</h3><p data-t="a3">No. You move the money to your own savings account. Chillar only keeps count, with no login and no bank link.</p></div><div><h3 data-t="q4">Is it really free?</h3><p data-t="a4">Yes. There are no fees and no ads. It runs in your browser, and offline after the first visit.</p></div></div>
+    <div><div><h3 data-t="q1">How much does the 365 day saving challenge save?</h3><p data-t="a1">Going up by ₹1 a day saves ₹66,795 in a year. ₹2 saves ₹1,33,590, ₹5 saves ₹3,33,975 and ₹10 saves ₹6,67,950.</p></div><div><h3 data-t="q2">What if I miss a day?</h3><p data-t="a2">Nothing breaks. Fill boxes on any day and in any order. The streak also forgives 2 missed days a month.</p></div><div><h3 data-t="q3">Does Chillar hold my money?</h3><p data-t="a3">No. You move the money to your own savings account. Chillar only keeps count, with no login and no bank link.</p></div><div><h3 data-t="q4">Is it really free?</h3><p data-t="a4">Yes. There are no fees and no ads. It runs in your browser, and offline after the first visit.</p></div><div><h3 data-t="q5">Can I save in dollars or another currency?</h3><p data-t="a5">Yes. Tap the currency button at the top and pick one of 18, such as US dollars, euros, pounds or UAE dirhams. The same screen shows today’s exchange rates.</p></div></div>
     <p class="more"><b data-t="guides">Want to know more?</b> <a href="365-days-saving-challenge/" data-t="g1">365 days saving challenge chart</a> <a href="salary-mein-kitna-bachaye/" data-t="g2">How much of a salary to save (Hinglish)</a></p>
   </section>
 
@@ -151,6 +155,7 @@
 
 <dialog id="setup" aria-labelledby="setup-h"><form class="sheet" method="dialog">
   <div class="top"><h2 id="setup-h" data-t="setupTitle">New jar</h2><button class="close" value="no" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <label class="field"><span data-t="curPick">Which currency are you saving in?</span><select class="plain" id="s-cur"></select></label>
   <fieldset><legend data-t="stepQ">How much more each day?</legend><div class="pick" id="s-steps"></div><div class="money" id="s-own-row" style="margin-top:10px" hidden><b>₹</b><input id="s-own" inputmode="numeric" autocomplete="off" placeholder="2,500" data-label="ownStep"></div></fieldset>
   <fieldset><legend data-t="daysQ">How many days?</legend><div class="pick" id="s-days"></div></fieldset>
   <label class="field"><span data-t="startQ">Starting when?</span><input class="plain" type="date" id="s-start" required></label>
@@ -189,6 +194,15 @@
   </div>
 </div></dialog>
 
+<dialog id="cur-d" aria-labelledby="cur-d-h"><div class="sheet">
+  <div class="top"><h2 id="cur-d-h" data-t="curTitle">Currency and rates</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <label class="field" id="cur-pick-row"><span data-t="curPick">Which currency are you saving in?</span><select class="plain" id="cur-pick"></select></label>
+  <p class="soft" id="cur-fixed" hidden></p>
+  <div class="set rates"><h3 data-t="ratesTitle">Today’s exchange rates</h3>
+    <label class="field" id="cur-amt-row"><span data-t="curAmt">How much is this worth?</span><div class="money"><b>₹</b><input id="cur-amt" autocomplete="off"></div></label>
+    <ul class="list" id="cur-list"></ul>
+    <p class="soft" id="cur-src" role="status"></p><button class="btn quiet" type="button" id="cur-again" data-t="ratesAgain" hidden>Try again</button></div>
+</div></dialog>
 <dialog id="look-d" aria-labelledby="look-d-h"><div class="sheet">
   <div class="top"><h2 id="look-d-h" data-t="lookTitle">Jar look</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
   <div class="looks" id="looks"></div>

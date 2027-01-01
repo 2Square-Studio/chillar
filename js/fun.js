@@ -4,12 +4,13 @@ import { LOOKS, EXTRA_ART, sceneUrl } from './looks.js';
 import { Jar } from './jar.js';
 import { coinShower } from './fx.js';
 import { clink } from './sound.js';
+import * as M from './money.js';
+import { loadRates, ratesNow } from './rates.js';
 
 const $ = (id) => document.getElementById(id);
 const PHOTO = 'chillar.photo';
-const f = L.inr;
 
-export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars, fill, niceDate }) {
+export function makeFun({ app, f, cur, moneyField, w, save, home, toast, today, inFrame, calm, jars, fill, niceDate }) {
   const look = () => LOOKS[app.look] ?? LOOKS.classic;
   const open = (id) => $(id).showModal();
 
@@ -109,12 +110,11 @@ export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars,
 
   /* ---- lucky box ---- */
   let lucky = null, spinning = 0;
-  const digits = (s) => Number(String(s).replace(/\D/g, '').slice(0, 9)) || 0;
   $('luck').onclick = () => {
     const first = L.boxes(app.plan).find((b) => !b.done);
     if (!first) return;
     if (!app.luck || !L.mystery(app.plan, app.luck)) app.luck = Math.max(first.amount * 5, 50);
-    $('l-max').value = app.luck.toLocaleString('en-IN');
+    $('l-max').value = M.plain(app.luck, cur());
     resetLuck(); open('luck-d');
   };
   function resetLuck() {
@@ -122,7 +122,7 @@ export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars,
     $('l-coin').className = 'flip'; $('l-face').textContent = '?';
     $('l-text').textContent = w('luckText'); $('l-go').textContent = w('luckSpin'); $('l-go').disabled = false; $('l-again').hidden = true;
   }
-  $('l-max').oninput = () => { const n = digits($('l-max').value); $('l-max').value = n ? n.toLocaleString('en-IN') : ''; app.luck = n; save(); resetLuck(); };
+  moneyField($('l-max'), (n) => { app.luck = n; save(); resetLuck(); });
   function spin() {
     const b = L.mystery(app.plan, app.luck);
     if (!b) { $('l-text').textContent = w('luckNone'); return; }
@@ -131,7 +131,7 @@ export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars,
     clink(look().launch || 'flick', .8);
     for (let i = 0; i < 7 && !calm; i++) setTimeout(() => $('luck-d').open && clink('coin', .12 + i * .05), 150 + i * i * 26);
     spinning = setTimeout(() => {
-      lucky = b; $('l-face').textContent = L.short(b.amount); $('l-coin').className = 'flip won';
+      lucky = b; $('l-face').textContent = M.small(b.amount, cur()); $('l-coin').className = 'flip won';
       $('l-text').textContent = w('luckWon', f(b.amount)); $('l-go').textContent = w('put', f(b.amount)); $('l-go').disabled = false; $('l-again').hidden = false;
       clink('glass', .9);
     }, calm ? 200 : 1650);
@@ -167,18 +167,23 @@ export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars,
   /* ---- jodi jar ---- */
   if (!/^[a-z0-9]{4,24}$/.test(app.me?.id ?? '')) app.me = { id: Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => (n % 36).toString(36)).join(''), name: '' };
   app.jodi = app.jodi ? L.cleanJodi(app.jodi) : null;
-  const myCode = () => { const s = L.summary(app.plan, today()); return L.jodiCode({ id: app.me.id, name: app.me.name, saved: s.saved, goal: s.goal, date: today() }); };
+  const myCode = () => { const s = L.summary(app.plan, today()); return L.jodiCode({ id: app.me.id, name: app.me.name, saved: s.saved, goal: s.goal, date: today(), cur: cur() }); };
   const here = () => location.origin + location.pathname;
+  let tried = false;
   function jodiCard(s) {
     const j = app.jodi;
     $('jodi-card').hidden = !j;
     if (!j) return;
-    const all = s.saved + j.saved, goal = s.goal + j.goal;
+    /* A partner in another currency is converted at the latest rate. With no rate yet, both amounts stand side by side. */
+    const from = j.cur ?? 'INR', r = ratesNow()?.rates, other = from !== cur();
+    const theirs = M.convert(j.saved, from, cur(), r), full = M.convert(j.goal, from, cur(), r);
+    if (other && full === null && !tried) { tried = true; loadRates().then((x) => { if (x && app.plan) home(); }); }
+    const all = s.saved + (theirs ?? 0), goal = s.goal + (full ?? 0), known = full !== null;
     $('j-title').textContent = w('jodiTitle', j.name);
-    $('j-total').textContent = f(all);
-    $('j-of').textContent = w('jodiOf', f(goal), Math.floor(all / goal * 100));
-    $('j-me').style.width = `${s.saved / goal * 100}%`; $('j-them').style.width = `${j.saved / goal * 100}%`;
-    $('j-names').textContent = w('jodiNames', f(s.saved), j.name, f(j.saved), niceDate(j.date));
+    $('j-total').textContent = known ? (other ? '≈ ' : '') + f(all) : `${f(s.saved)} + ${M.money(j.saved, from)}`;
+    $('j-of').textContent = known ? w('jodiOf', f(goal), Math.floor(all / goal * 100)) : '';
+    $('j-me').style.width = `${known ? s.saved / goal * 100 : s.progress * 50}%`; $('j-them').style.width = `${known ? theirs / goal * 100 : j.saved / j.goal * 50}%`;
+    $('j-names').textContent = w('jodiNames', f(s.saved), j.name, M.money(j.saved, from), niceDate(j.date));
   }
   function jodiSheet() {
     $('j-name').value = app.me.name; $('j-paste').value = ''; $('j-err').hidden = $('j-need').hidden = true;
@@ -214,7 +219,7 @@ export function makeFun({ app, w, save, home, toast, today, inFrame, calm, jars,
     asked = j;
     const same = app.jodi?.id === j.id;
     $('join-h').textContent = w(same ? 'joinSame' : 'joinNew', j.name);
-    $('join-text').textContent = w('joinText', j.name, f(j.saved), niceDate(j.date)) + (app.jodi && !same ? ` ${w('joinSwap', app.jodi.name)}` : '');
+    $('join-text').textContent = w('joinText', j.name, M.money(j.saved, j.cur), niceDate(j.date)) + (app.jodi && !same ? ` ${w('joinSwap', app.jodi.name)}` : '');
     $('join-yes').textContent = w(same ? 'joinUpdate' : 'joinYes');
     open('join-d');
   }

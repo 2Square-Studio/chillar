@@ -19,6 +19,9 @@ a{color:inherit;text-underline-offset:3px}
 .soft{color:var(--soft)}.num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .btn{min-height:50px;padding:0 24px;border-radius:25px;background:var(--act);color:var(--on-act);font-weight:600;transition:transform .25s var(--ease),opacity .2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.near{margin-top:10px!important;min-height:0}.near .link{font-size:16px}#money{font-size:19px;font-weight:600}#money.wordy{font-size:14px}
+select.plain{padding-right:40px;background:var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%238a8a90' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1.500 1.500 7 7l5.500-5.500'/%3E%3C/svg%3E") no-repeat right 16px center;color:var(--ink)}
+.rates{display:grid;gap:12px}.rates li{padding:9px 0}.rates li small{display:block;font-size:14px;font-weight:400;color:var(--soft)}.rates li b{font-weight:600;text-align:right}.rates .soft{font-size:14px}
 .btn:active{transform:scale(.96)}.btn:disabled{opacity:.35;cursor:default}
 .btn.quiet{background:light-dark(#e8e8ed,#3a3a3d);color:var(--ink)}
 .btn.wide{width:100%}

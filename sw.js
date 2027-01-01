@@ -3,9 +3,9 @@
  * that lives in localStorage. Raise the number in CACHE when you add or remove a file here,
  * and the ?v= number on styles.css in the HTML pages when the styles change.
  */
-const CACHE = 'chillar-v10';
+const CACHE = 'chillar-v11';
 const FILES = ['./', './index.html', './manifest.json', './css/styles.css', './js/app.js', './js/jar.js',
-  './js/logic.js', './js/words.js', './js/sound.js', './js/fx.js', './js/fun.js', './js/looks.js', './365-days-saving-challenge/', './salary-mein-kitna-bachaye/', './js/chart.js', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+  './js/logic.js', './js/words.js', './js/money.js', './js/rates.js', './js/sound.js', './js/fx.js', './js/fun.js', './js/looks.js', './365-days-saving-challenge/', './salary-mein-kitna-bachaye/', './js/chart.js', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()

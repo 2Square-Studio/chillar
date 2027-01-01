@@ -1,5 +1,7 @@
 /** Coins that fly over the page: from the tapped box into the jar, and a shower at each quarter. */
 
+let sign = '₹';
+export const coinSign = (s) => { sign = s; };
 const FLIGHT = 620, GAP = 75;     // GAP matches how fast the jar lets coins in
 const GOLD = ['#ffe08a', '#d79a2b', '#8a5a0c'], STEEL = ['#f6f8fa', '#aab1b9', '#656b72'];
 let c, g, dpr = 1, raf = 0, flights = [], sparks = [], shower = [];
@@ -24,7 +26,7 @@ function coin(x, y, r, spin, turn, art) {
   g.fillStyle = m; g.beginPath(); g.arc(0, 0, r * .94, 0, 7); g.fill();
   g.strokeStyle = ink; g.globalAlpha *= .45; g.lineWidth = r * .07; g.beginPath(); g.arc(0, 0, r * .74, 0, 7); g.stroke();
   g.globalAlpha /= .45;
-  g.fillStyle = ink; g.font = `700 ${r}px -apple-system,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₹', 0, r * .06);
+  g.fillStyle = ink; g.font = `700 ${r * (sign.length > 1 ? 1.5 / sign.length : 1)}px -apple-system,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sign, 0, r * .06);
   g.restore();
 }
 

@@ -2,17 +2,21 @@ import * as L from './logic.js';
 import { Jar, MOST } from './jar.js';
 import { makeFun } from './fun.js';
 import { LOOKS } from './looks.js';
-import { fly, sparkle, coinShower } from './fx.js';
+import { fly, sparkle, coinShower, coinSign } from './fx.js';
 import { wakeSound, clink, setSound } from './sound.js';
 import { WORDS } from './words.js';
+import * as M from './money.js';
+import { loadRates, ratesNow } from './rates.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chillar.v1';
 const inFrame = (() => { try { return self.top !== self; } catch { return true; } })();
-const f = L.inr;
+/** The jar's currency. Before there is a jar, the one picked at the top. */
+const cur = () => app.plan?.cur ?? app.cur;
+const f = (n) => M.money(n, cur());
 
 /* ---- saved state ---- */
-let app = { lang: 'en', plan: null, upi: '', calc: {}, sound: true, name: '', look: 'classic', luck: 0, motion: false, me: null, jodi: null };
+let app = { lang: 'en', cur: 'INR', plan: null, upi: '', calc: {}, sound: true, name: '', look: 'classic', luck: 0, motion: false, me: null, jodi: null };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY));
   if (raw) app = { ...app, ...raw, plan: raw.plan && L.readBackup(JSON.stringify(raw.plan)) };
@@ -20,11 +24,14 @@ try {
 if (!WORDS[app.lang]) app.lang = 'en';
 if (!Object.hasOwn(LOOKS, app.look)) app.look = 'classic';
 if (typeof app.name !== 'string') app.name = '';
+const asked = new URLSearchParams(location.search).get('cur')?.toUpperCase(); // a link such as ?cur=USD
+if (!app.plan && M.isCur(asked)) app.cur = asked;
+if (!M.isCur(app.cur)) app.cur = 'INR';
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(app)); } catch { toast(w('tNoSave')); }
 }
-const w = (k, ...a) => { const v = WORDS[app.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const w = (k, ...a) => { const v = WORDS[app.lang][k]; return typeof v === 'function' ? (k === 'ownBad' ? M.inWords(v(...a), cur()) : v(...a)) : M.inWords(v, cur()); };
 const today = () => L.localToday();
 const niceDate = (s, o = { day: 'numeric', month: 'short' }) =>
   new Date(`${s}T12:00:00`).toLocaleDateString('en-IN', o);
@@ -40,7 +47,7 @@ function toast(text, before = null) {
   toastTimer = setTimeout(() => $('toast').classList.remove('on'), before ? 6000 : 3200);
 }
 $('toast-undo').onclick = () => {
-  if (undoTo) { app.plan = undoTo; undoTo = null; save(); home(); }
+  if (undoTo) { app.plan = undoTo; undoTo = null; save(); words(); home(); }
   $('toast').classList.remove('on');
 };
 
@@ -64,6 +71,7 @@ function words() {
   $('sound').setAttribute('aria-label', w(app.sound ? 'soundOff' : 'soundOn'));
   $('b-get').textContent = w(inFrame ? 'copy' : 'download');
   $('reset').textContent = w('resetBtn');
+  signs();
 }
 
 /* ---- sound and sparks ---- */
@@ -104,24 +112,23 @@ function show() {
   }
 }
 
-const digits = (s) => Number(String(s).replace(/\D/g, '').slice(0, 9)) || 0;
+const digits = (s) => M.units(s, cur());
 function moneyField(el, onChange) {
-  el.addEventListener('input', () => {
-    const n = digits(el.value);
-    el.value = n ? n.toLocaleString('en-IN') : '';
-    onChange(n);
+  el.addEventListener('input', (e) => {
+    if (e.data === ',' && M.CUR[cur()].m > 1) { const at = el.selectionStart; el.value = `${el.value.slice(0, at - 1)}.${el.value.slice(at)}`; } // some keypads only have a comma
+    el.value = M.typed(el.value, cur());
+    onChange(digits(el.value));
   });
 }
 for (const k of ['income', 'spend', 'big']) {
   const el = $(`c-${k}`);
-  if (app.calc[k]) el.value = Number(app.calc[k]).toLocaleString('en-IN');
   moneyField(el, (n) => { app.calc[k] = n; save(); calc(); });
 }
 function calc() {
   const { income = 0, spend = 0, big = 0 } = app.calc;
   const ready = income > 0 && spend > 0;
   const r = L.fitStep({ income, spend, big });
-  $('c-step').textContent = ready ? f(r.step) : '₹?';
+  $('c-step').textContent = ready ? f(r.step) : `${M.CUR[cur()].s}?`;
   $('c-text').textContent = !ready ? w('calcEmpty') : !r.step ? w('calcNo')
     : w('calcYes', r, f) + (r.lastMonth > r.monthly ? w('calcPeak', r, f) : '');
   $('c-use').hidden = !ready || !r.step;
@@ -132,11 +139,11 @@ function calc() {
 /* ---- new jar ---- */
 let draft = { step: 2, days: 365 };
 const own = 'own';
-function openSetup(step = 2) {
+function openSetup(step = M.CUR[cur()].steps[1]) {
   draft = { step, days: 365 };
   const now = today();
   $('s-start').value = now.slice(5, 7) === '12' ? `${Number(now.slice(0, 4)) + 1}-01-01` : now;
-  const steps = [...new Set([...L.STEPS, step])].sort((a, b) => a - b);
+  const steps = [...new Set([...M.CUR[cur()].steps, step])].sort((a, b) => a - b);
   const radios = (box, name, list, text) => {
     box.replaceChildren(...list.map((v) => {
       const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
@@ -145,11 +152,11 @@ function openSetup(step = 2) {
       s.textContent = text(v); l.append(i, s); return l;
     }));
   };
-  $('s-own').value = '';
+  $('s-own').value = ''; $('s-cur').value = cur();
   radios($('s-steps'), 'step', [...steps, own], (v) => (v === own ? w('ownStep') : f(v)));
   radios($('s-days'), 'days', [100, 181, 365], (n) => w('days', n));
   setupSum();
-  $('setup').showModal();
+  if (!$('setup').open) $('setup').showModal();
 }
 function setupSum() {
   const { days } = draft, isOwn = draft.step === own, step = setupStep();
@@ -157,7 +164,7 @@ function setupSum() {
   $('s-own-row').hidden = !isOwn;
   $('s-go').disabled = !step;
   $('s-warn').hidden = true;
-  if (!step) { $('s-total').textContent = '₹?'; $('s-text').textContent = w('ownBad', f(L.MAX_STEP)); return; }
+  if (!step) { $('s-total').textContent = `${M.CUR[cur()].s}?`; $('s-text').textContent = w('ownBad', f(L.MAX_STEP)); return; }
   const total = step * days * (days + 1) / 2, { income, spend, big = 0 } = app.calc;
   if (income && spend) {
     const year = L.fitStep({ income, spend, big, days }).year;
@@ -176,7 +183,8 @@ document.querySelectorAll('[data-setup]').forEach((b) => { b.onclick = () => ope
 $('setup').querySelector('form').addEventListener('submit', (e) => {
   e.preventDefault();
   if (!L.isDate($('s-start').value) || !setupStep()) return;
-  app.plan = L.newPlan({ start: $('s-start').value, days: draft.days, step: setupStep() });
+  app.plan = L.newPlan({ start: $('s-start').value, days: draft.days, step: setupStep(), cur: app.cur });
+  app.luck = 0;
   month = null;
   save();
   navigator.storage?.persist?.().catch(() => {});
@@ -261,7 +269,7 @@ function home() {
   $('bank-title').textContent = u > 0 ? w('bankTitle', f(u)) : u < 0 ? w('bankExtra', f(-u)) : w('bankOk');
   $('bank-text').textContent = u > 0 ? w('bankText') : u < 0 ? w('bankExtraText') : w('bankOkText');
   $('bank-row').hidden = u <= 0;
-  $('bank-upi').hidden = $('bank-hint').hidden = !(u > 0 && app.upi);
+  $('bank-upi').hidden = $('bank-hint').hidden = !(u > 0 && app.upi && p.cur === 'INR');
   if (u > 0 && app.upi) $('bank-upi').href = L.upiLink(app.upi, u);
   $('bank-done').onclick = () => setPlan({ ...p, banked: s.saved }, w('tBank', f(u)));
 
@@ -285,7 +293,7 @@ function home() {
   $('month-sum').textContent = w('monthSum', f(sum(list.filter((b) => b.done))), f(sum(list)));
   $('boxes').replaceChildren(...list.map((b) => {
     const e = document.createElement('button'), d = document.createElement('small');
-    e.textContent = L.short(b.amount);
+    e.textContent = M.small(b.amount, p.cur);
     d.textContent = Number(b.date.slice(8));
     e.prepend(d);
     e.setAttribute('aria-pressed', b.done);
@@ -365,7 +373,7 @@ function settings() {
   }));
   $('n-from').min = p.start; $('n-from').max = end;
   if (!$('n-from').value) $('n-from').value = now > p.start && now <= end ? now : p.start;
-  $('upi').value = app.upi;
+  $('upi').value = app.upi; $('upi-form').hidden = p.cur !== 'INR';
   for (const id of ['upi-err', 'b-err', 'b-paste']) $(id).hidden = true;
   $('b-paste').style.display = 'none';
   $('reset').textContent = w('resetBtn'); sure = false;
@@ -413,9 +421,12 @@ function restore(text) {
   if (Object.hasOwn(LOOKS, x.look)) app.look = x.look;
   if (/^[a-z0-9]{4,24}$/.test(x.me?.id)) app.me = { id: x.me.id, name: String(x.me.name ?? '').slice(0, 24) };
   app.jodi = L.cleanJodi(x.jodi) ?? app.jodi;
-  month = null; $('b-text').value = '';
+  if (p.cur !== cur()) { app.calc = {}; app.luck = 0; }
+  app.cur = p.cur;
+  month = null; shownSaved = null; $('b-text').value = '';
   $('settings').close();
   setPlan(p, w('tRestore'));
+  words();
 }
 $('b-put').onclick = () => { $('b-paste').hidden = false; $('b-paste').style.display = 'grid'; $('b-text').focus(); };
 $('b-pick').onclick = () => $('b-file').click();
@@ -425,11 +436,62 @@ $('b-paste').addEventListener('submit', (e) => { e.preventDefault(); restore($('
 let sure = false;
 $('reset').onclick = () => {
   if (!sure) { sure = true; $('reset').textContent = w('resetSure'); return; }
-  app.plan = null; shownSaved = null; month = null; undoTo = null;
+  app.cur = app.plan.cur; app.plan = null; shownSaved = null; month = null; undoTo = null;
   save();
   $('settings').close(); $('toast').classList.remove('on');
   show(); scrollTo(0, 0);
 };
+
+/* ---- currency and exchange rates ---- */
+const options = (el) => el.replaceChildren(...Object.entries(M.CUR).map(([k, c]) => new Option(`${c.name} (${/^Rs$/.test(c.s) ? k : c.s})`, k)));
+options($('cur-pick')); options($('s-cur'));
+/** Symbols beside the inputs, and example amounts of a sensible size. */
+function signs() {
+  const c = M.CUR[cur()], ph = (id, v) => { $(id).placeholder = M.typed(String(v), cur()); };
+  document.querySelectorAll('.money>b').forEach((e) => { e.textContent = c.s; });
+  document.querySelectorAll('.money>input').forEach((e) => { e.inputMode = c.m > 1 ? 'decimal' : 'numeric'; });
+  ph('c-income', c.ph[0]); ph('c-spend', c.ph[1]); ph('pour-in', c.ph[2]); ph('s-own', c.m > 1 ? '0.15' : '2500');
+  for (const k of ['income', 'spend', 'big']) if (document.activeElement !== $(`c-${k}`)) $(`c-${k}`).value = M.plain(app.calc[k], cur());
+  $('money').textContent = c.s; $('money').classList.toggle('wordy', c.s.length > 1);
+  coinSign(c.s);
+  const near = app.plan || app.cur !== 'INR' ? null : M.guess(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  $('near').hidden = !near;
+  if (near) { $('near').textContent = w('near', M.CUR[near].many); $('near').onclick = () => useCur(near); }
+}
+function useCur(code) {
+  if (app.plan || !M.isCur(code) || code === app.cur) return;
+  app.cur = code; app.calc = {}; save(); show();
+}
+let ratesFor = 0;
+function rateList() {
+  const got = ratesNow(), me = cur(), n = digits($('cur-amt').value);
+  $('cur-src').textContent = got ? w('ratesFrom', niceDate(got.date < today() ? got.date : today(), { day: 'numeric', month: 'short', year: 'numeric' })) : w('ratesNone');
+  $('cur-again').hidden = !!got;
+  $('cur-amt-row').hidden = !got;
+  $('cur-list').replaceChildren(...(got ? Object.entries(M.CUR).filter(([k]) => k !== me).map(([k, c]) => {
+    const li = document.createElement('li'), a = document.createElement('span'), s = document.createElement('small'), b = document.createElement('b');
+    a.textContent = c.name; s.textContent = `1 ${k} = ${M.oneIs(k, me, got.rates)}`; b.textContent = M.money(M.convert(n, me, k, got.rates), k); b.className = 'num';
+    a.append(s); li.append(a, b); return li;
+  }) : []));
+}
+async function rates() {
+  const mine = ++ratesFor;
+  $('cur-list').replaceChildren(); $('cur-again').hidden = $('cur-amt-row').hidden = true; $('cur-src').textContent = w('ratesWait');
+  await loadRates();
+  if (mine === ratesFor) rateList();
+}
+function curSheet() {
+  const p = app.plan;
+  $('cur-pick').value = cur(); $('cur-pick-row').hidden = !!p; $('cur-fixed').hidden = !p;
+  if (p) $('cur-fixed').textContent = w('curFixed', M.CUR[p.cur].many);
+  $('cur-amt').value = M.plain(p ? L.summary(p, today()).goal : M.CUR[cur()].ph[2] * 2 * M.CUR[cur()].m, cur());
+  rates();
+}
+$('money').onclick = () => { curSheet(); $('cur-d').showModal(); };
+$('cur-pick').onchange = () => { useCur($('cur-pick').value); curSheet(); };
+$('s-cur').onchange = () => { useCur($('s-cur').value); openSetup(); };
+$('cur-again').onclick = rates;
+moneyField($('cur-amt'), rateList);
 
 /* ---- everything else ---- */
 $('lang').onclick = () => { app.lang = app.lang === 'hi' ? 'en' : 'hi'; save(); show(); };
@@ -440,7 +502,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { jar?.draw(); heroJar?.draw(); });
 new MutationObserver(() => { jar?.draw(); heroJar?.draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-const fun = makeFun({ app, w, save, home, toast, today, inFrame, calm, fill: fillDays, niceDate, jars: () => [jar, mini].filter(Boolean) });
+const fun = makeFun({ app, f, cur, moneyField, w, save, home, toast, today, inFrame, calm, fill: fillDays, niceDate, jars: () => [jar, mini].filter(Boolean) });
 show();
 fun.fromLink();
 if (!inFrame && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
