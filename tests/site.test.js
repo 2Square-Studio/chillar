@@ -45,3 +45,9 @@ test('pages: own canonical, one h1, valid schema, listed in the sitemap', () => 
     assert.ok(map.includes(`<loc>${url}</loc>`));
   }
 });
+
+test('every chart PDF linked on the chart page exists', () => {
+  const files = [...read('365-days-saving-challenge/index.html', 'utf8').matchAll(/href="([^"]+\.pdf)"/g)].map((m) => m[1]);
+  assert.equal(files.length, 4);
+  for (const f of files) assert.equal(read(`365-days-saving-challenge/${f}`).subarray(0, 5).toString(), '%PDF-', f);
+});
