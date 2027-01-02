@@ -12,7 +12,7 @@ A free savings box challenge that fits your salary, in English and Hinglish.
 - **Lucky box, goal photo, share card, coin sounds, phone shake.**
 - **Jodi jar:** two people join their counts by sending each other a link. There is no server, so updates travel only when a link is sent.
 - **18 currencies:** a jar can be in rupees, dollars, euros, dirhams and more, down to one cent a day. Mid-market rates come from [Frankfurter](https://frankfurter.dev) when the currency screen opens (or for a pair jar in two currencies); amounts are never sent.
-- **Private:** no login, no server, no bank link. The jar stays in the browser. Umami counts visits, new jars and chart downloads, without names, amounts or cookies. Take a backup from Settings.
+- **Private:** no login, no server, no bank link. The jar stays in the browser. Umami counts visits, new jars, invites and chart downloads, without names, amounts or cookies. Take a backup from Settings.
 
 Chillar only keeps count. It never holds or moves money, and it is not financial advice.
 

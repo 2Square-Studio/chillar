@@ -126,6 +126,17 @@ export const isUpi = (s) => /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$
 export const upiLink = (id, amount) =>
   `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent('Mera savings')}&am=${amount}&cu=INR&tn=${encodeURIComponent('Chillar')}`;
 
+/** An invite holds only the challenge (currency, step, days). Never a name, a date or what is saved. */
+export function inviteHash(plan) {
+  return `#with-${plan.cur ?? 'INR'}-${plan.steps.at(-1).step}-${plan.days}`;
+}
+export function readInvite(hash) {
+  const m = /^#with-([A-Z]{3})-(\d{1,6})-(\d{1,3})$/.exec(hash);
+  if (!m || !isCur(m[1])) return null;
+  const step = Number(m[2]), days = Number(m[3]);
+  return step >= 1 && step <= MAX_STEP && [100, 181, 365].includes(days) ? { cur: m[1], step, days } : null;
+}
+
 /** Checks a backup before it replaces anything. Returns a clean plan or null. */
 export function readBackup(text) {
   let p;

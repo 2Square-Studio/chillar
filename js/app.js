@@ -139,8 +139,9 @@ function calc() {
 /* ---- new jar ---- */
 let draft = { step: 2, days: 365 };
 const own = 'own';
-function openSetup(step = M.CUR[cur()].steps[1]) {
-  draft = { step, days: 365 };
+function openSetup(step = M.CUR[cur()].steps[1], days = 365, invited = false) {
+  draft = { step, days };
+  $('s-from').hidden = !invited;
   const now = today();
   $('s-start').value = now.slice(5, 7) === '12' ? `${Number(now.slice(0, 4)) + 1}-01-01` : now;
   const steps = [...new Set([...M.CUR[cur()].steps, step])].sort((a, b) => a - b);
@@ -258,6 +259,10 @@ function home() {
     btn.textContent = target === mine ? w('put', f(target.amount)) : w('putNext', f(target.amount));
     btn.onclick = () => fillDays([target.day], btn);
   }
+
+  /* invite: a friend gets the same challenge, never what is saved here */
+  const step = p.steps.at(-1).step, link = `${location.origin}/?utm_source=whatsapp&utm_medium=invite${L.inviteHash(p)}`;
+  $('invite-go').href = `https://wa.me/?text=${encodeURIComponent(`${w('inviteMsg', p.days, f(step), f(step * p.days * (p.days + 1) / 2))}\n${link}`)}`;
 
   /* pour */
   document.querySelector('.pour').hidden = isFull;
@@ -503,6 +508,19 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { ja
 new MutationObserver(() => { jar?.draw(); heroJar?.draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 const fun = makeFun({ app, f, cur, moneyField, w, save, home, toast, today, inFrame, calm, fill: fillDays, niceDate, jars: () => [jar, mini].filter(Boolean) });
+$('invite-go').addEventListener('click', () => window.umami?.track?.('invite-tap'));
+function fromInvite() {
+  if (!location.hash.startsWith('#with-')) return;
+  const v = L.readInvite(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!v) return;
+  if (app.plan) { toast(w('inviteHave')); return; }
+  app.cur = v.cur; save(); show();
+  openSetup(v.step, v.days, true);
+}
+addEventListener('hashchange', fromInvite);
+
 show();
 fun.fromLink();
+fromInvite();
 if (!inFrame && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

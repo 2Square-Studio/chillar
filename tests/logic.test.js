@@ -180,3 +180,10 @@ test('exchange rates: converts both ways, refuses a broken answer', () => {
 test('the time zone only gives a suggestion', () => {
   assert.deepEqual(['Asia/Kolkata', 'America/New_York', 'America/Toronto', 'Europe/London', 'Asia/Dubai', 'Moon/Base', ''].map(M.guess), [null, 'USD', 'CAD', 'GBP', 'AED', null, null]);
 });
+
+test('an invite carries only the challenge, and a broken one is ignored', () => {
+  const p = L.newPlan({ start: '2027-01-02', days: 365, step: 2, cur: 'USD' });
+  assert.equal(L.inviteHash(p), '#with-USD-2-365');
+  assert.deepEqual(L.readInvite(L.inviteHash(p)), { cur: 'USD', step: 2, days: 365 });
+  for (const h of ['#with-XXX-2-365', '#with-INR-0-365', '#with-INR-999999-365', '#with-INR-2-400', '#with-INR-2', '#with-INR-<b>-365']) assert.equal(L.readInvite(h), null, h);
+});

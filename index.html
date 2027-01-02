@@ -121,6 +121,11 @@
     <p class="soft" id="pour-text" aria-live="polite"></p>
   </section>
 
+  <section class="card" id="invite">
+    <h3 data-t="inviteTitle">Do it with a friend</h3><p class="soft" data-t="inviteText">They get this same challenge and make their own jar. The link never shows what you have saved.</p>
+    <a class="btn wide" id="invite-go" target="_blank" rel="noopener" style="margin:16px 0 0;background:#0f7a41;color:#fff" data-t="inviteGo">Invite on WhatsApp</a>
+  </section>
+
   <button class="card goal" id="goal"><img id="goal-pic" alt="" hidden><span><b id="goal-title"></b><span id="goal-text"></span></span></button>
 
   <section class="card streak">
@@ -149,12 +154,13 @@
 </main>
 
 <footer>
-  <p data-t="footPrivacy">Your jar is only in this browser. We only count visits, new jars and chart downloads, without names, amounts or cookies.</p>
+  <p data-t="footPrivacy">Your jar is only in this browser. We only count visits, new jars, invites and chart downloads, without names, amounts or cookies.</p>
   <p><span data-t="madeBy">Made by</span> <a href="https://2squarestudio.in" target="_blank" rel="noopener">2Square Studio</a></p>
 </footer>
 
 <dialog id="setup" aria-labelledby="setup-h"><form class="sheet" method="dialog">
   <div class="top"><h2 id="setup-h" data-t="setupTitle">New jar</h2><button class="close" value="no" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <p class="soft" id="s-from" data-t="inviteFrom" hidden>Your friend picked this challenge. Keep it, or change it to suit you.</p>
   <label class="field"><span data-t="curPick">Which currency are you saving in?</span><select class="plain" id="s-cur"></select></label>
   <fieldset><legend data-t="stepQ">How much more each day?</legend><div class="pick" id="s-steps"></div><div class="money" id="s-own-row" style="margin-top:10px" hidden><b>₹</b><input id="s-own" inputmode="numeric" autocomplete="off" placeholder="2,500" data-label="ownStep"></div></fieldset>
   <fieldset><legend data-t="daysQ">How many days?</legend><div class="pick" id="s-days"></div></fieldset>
