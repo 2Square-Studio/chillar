@@ -126,6 +126,35 @@ export const isUpi = (s) => /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$
 export const upiLink = (id, amount) =>
   `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent('Mera savings')}&am=${amount}&cu=INR&tn=${encodeURIComponent('Chillar')}`;
 
+/* ---- no pressure: days off, and a lighter challenge ---- */
+export const resting = (plan, date) => !!plan.rest?.includes(date);
+/** Days off never break the streak. */
+export function rest(plan, from, to = from) {
+  const days = new Set(plan.rest ?? []);
+  for (let d = from; d <= to; d = addDays(d, 1)) days.add(d);
+  return { ...plan, rest: [...days].sort() };
+}
+/** Ends the days off from `date` on. Earlier ones stay, so an old streak is not lost. */
+export function wake(plan, date) {
+  const { rest: days = [], ...p } = plan, kept = days.filter((d) => d < date);
+  return kept.length ? { ...p, rest: kept } : p;
+}
+export const monthEnd = (date) => addDays(`${addDays(`${date.slice(0, 7)}-01`, 31).slice(0, 7)}-01`, -1);
+/** The smallest and the biggest open box: one for a light day, one for a good day. */
+export function pocket(plan) {
+  const open = boxes(plan).filter((b) => !b.done).sort((a, b) => a.amount - b.amount || a.day - b.day);
+  return { small: open[0] ?? null, big: open.length > 1 ? open.at(-1) : null };
+}
+/** Halves every step from today on. Null when the step cannot get smaller. */
+export function lighten(plan, today) {
+  const day = Math.max(1, daysBetween(plan.start, today) + 1);
+  if (day > plan.days) return null;
+  const half = (s) => Math.max(1, Math.floor(s / 2)), step = stepOn(plan, day);
+  const next = changeStep(plan, day, half(step));
+  next.steps = next.steps.map((x) => (x.from > day ? { ...x, step: half(x.step) } : x));
+  return summary(next, today).goal < summary(plan, today).goal ? next : null;
+}
+
 /** An invite holds only the challenge (currency, step, days). Never a name, a date or what is saved. */
 export function inviteHash(plan) {
   return `#with-${plan.cur ?? 'INR'}-${plan.steps.at(-1).step}-${plan.days}`;
@@ -152,20 +181,22 @@ export function readBackup(text) {
     if (!int(Number(k), 1, p.days) || !int(v?.amount, 1, 366 * MAX_STEP) || !isDate(v.date)) return null;
     done[Number(k)] = { amount: v.amount, date: v.date };
   }
-  return { version: VERSION, cur: p.cur ?? 'INR', start: p.start, days: p.days, steps: p.steps.map(({ from, step }) => ({ from, step })), done, banked: p.banked };
+  const off = [...new Set(Array.isArray(p.rest) ? p.rest.filter(isDate) : [])].sort().slice(-800);
+  return { version: VERSION, cur: p.cur ?? 'INR', start: p.start, days: p.days, steps: p.steps.map(({ from, step }) => ({ from, step })), done, banked: p.banked, ...(off.length ? { rest: off } : {}) };
 }
 
 /**
  * Days in a row with at least one box. Two missed days in each calendar month are forgiven.
- * Today only counts once a box is filled, and never breaks the run.
+ * Days off do not count as missed. Today only counts once a box is filled, and never breaks the run.
  */
 export const GRACE = 2;
 export function streaks(plan, today) {
   const dates = [...new Set(Object.values(plan.done).map((d) => d.date))].filter((d) => d <= today).sort();
+  const off = new Set(plan.rest ?? []);
   let run = 0, best = 0, used = {}, last = null;
   const bridge = (from, to) => {           // the missed days strictly between two dates
-    if (daysBetween(from, to) > 2 * GRACE + 1) return false;
     for (let d = addDays(from, 1); d < to; d = addDays(d, 1)) {
+      if (off.has(d)) continue;
       const m = d.slice(0, 7);
       used[m] = (used[m] || 0) + 1;
       if (used[m] > GRACE) return false;

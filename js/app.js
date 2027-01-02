@@ -249,12 +249,26 @@ function home() {
   const isFull = s.count === p.days;
   const mine = all[s.dayNo - 1], next = all.find((b) => !b.done);
   const target = mine && !mine.done ? mine : next;
-  const pace = s.ahead > 0 ? w('ahead', f(s.ahead)) : s.ahead < 0 ? w('behind', f(-s.ahead)) : w('even');
+  const now = today(), live = !isFull && s.dayNo >= 1 && s.dayNo <= p.days, off = live && L.resting(p, now);
+  const until = off ? L.addDays(now, (() => { let n = 0; while (L.resting(p, L.addDays(now, n + 1))) n++; return n; })()) : now;
+  const pace = off ? (until > now ? w('restUntil', niceDate(until)) : w('restText')) : s.ahead > 0 ? w('ahead', f(s.ahead)) : w('anyBox');
   $('today-title').textContent = isFull ? w('full') : s.dayNo < 1 ? w('before', 1 - s.dayNo)
-    : s.dayNo > p.days ? w('over') : mine.done ? w('todayDone') : w('today', s.dayNo);
-  $('today-text').textContent = isFull ? w('fullText', f, s) : s.dayNo < 1 ? w('beforeText') : pace;
+    : s.dayNo > p.days ? w('over') : off ? w('restTitle') : mine.done ? w('todayDone') : w('pocketAsk');
+  $('today-text').textContent = isFull ? w('fullText', f, s) : s.dayNo < 1 ? w('beforeText') : live && !off ? `${w('today', s.dayNo)}. ${pace}` : pace;
   const btn = $('today-btn');
-  btn.hidden = $('luck').hidden = isFull;
+  const { small, big } = live ? L.pocket(p) : {};
+  $('luck').hidden = isFull; $('tight').hidden = !live;
+  btn.hidden = isFull || off || (live && (target.day === small.day || target.day === big?.day)); // the same box is already on a pocket
+  $('pockets').hidden = !live;
+  if (live) {
+    $('pk-none').setAttribute('aria-pressed', off);
+    $('pk-none-s').textContent = w(off ? 'restEnd' : 'restDay');
+    $('pk-ok-s').textContent = w('put', f(small.amount));
+    $('pk-full').hidden = !big; if (big) $('pk-full-s').textContent = w('put', f(big.amount));
+    $('pk-none').onclick = () => (off ? setPlan(L.wake(app.plan, now), w('tAwake')) : setPlan(L.rest(app.plan, now), w('tRest')));
+    $('pk-ok').onclick = () => fillDays([small.day], $('pk-ok'));
+    $('pk-full').onclick = () => fillDays([big.day], $('pk-full'));
+  }
   if (target) {
     btn.textContent = target === mine ? w('put', f(target.amount)) : w('putNext', f(target.amount));
     btn.onclick = () => fillDays([target.day], btn);
@@ -321,7 +335,7 @@ $('boxes').addEventListener('click', (e) => {
 });
 
 function fillDays(days, from) {
-  const p = app.plan, total = days.reduce((t, d) => t + L.boxAmount(p, d), 0), next = L.fill(p, days, today());
+  const p = app.plan, total = days.reduce((t, d) => t + L.boxAmount(p, d), 0), next = L.wake(L.fill(p, days, today()), today());
   const b = from.getBoundingClientRect();
   origin = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width };
   justFilled = days;
@@ -351,6 +365,20 @@ $('pour').addEventListener('submit', (e) => {
   if (matchMedia('(max-width: 759px)').matches) { scrollTo(0, 0); jarSeen = true; }
   fillDays(r.days, $('pour-btn'));
 });
+
+/* ---- a tight month ---- */
+$('tight').onclick = () => {
+  const p = app.plan, now = today(), last = L.addDays(p.start, p.days - 1), end = L.monthEnd(now) < last ? L.monthEnd(now) : last, light = L.lighten(p, now);
+  $('t-rest-h').textContent = w('tightRest', niceDate(end, { day: 'numeric', month: 'long' }));
+  $('t-rest').onclick = () => { $('tight-d').close(); setPlan(L.rest(app.plan, now, end), w('tRestMonth', niceDate(end))); };
+  $('t-light').hidden = !light;
+  if (light) {
+    const day = Math.max(1, L.daysBetween(p.start, now) + 1);
+    $('t-light-p').textContent = w('tightLightText', f(L.stepOn(p, day)), f(L.stepOn(light, day)), f(L.summary(p, now).goal), f(L.summary(light, now).goal));
+    $('t-light').onclick = () => { $('tight-d').close(); setPlan(light, w('tLight')); };
+  }
+  $('tight-d').showModal();
+};
 
 /* ---- settings ---- */
 function stepDraft() {
@@ -510,13 +538,14 @@ new MutationObserver(() => { jar?.draw(); heroJar?.draw(); }).observe(document.d
 const fun = makeFun({ app, f, cur, moneyField, w, save, home, toast, today, inFrame, calm, fill: fillDays, niceDate, jars: () => [jar, mini].filter(Boolean) });
 $('invite-go').addEventListener('click', () => window.umami?.track?.('invite-tap'));
 function fromInvite() {
-  if (!location.hash.startsWith('#with-')) return;
-  const v = L.readInvite(location.hash);
+  const own = location.hash.startsWith('#start-'); // from our own guide pages, so no friend is mentioned
+  if (!own && !location.hash.startsWith('#with-')) return;
+  const v = L.readInvite(location.hash.replace('#start-', '#with-'));
   history.replaceState(null, '', location.pathname + location.search);
   if (!v) return;
   if (app.plan) { toast(w('inviteHave')); return; }
   app.cur = v.cur; save(); show();
-  openSetup(v.step, v.days, true);
+  openSetup(v.step, v.days, !own);
 }
 addEventListener('hashchange', fromInvite);
 

@@ -77,7 +77,8 @@ footer p+p{margin-top:4px}footer a{display:inline-block;padding:4px 0}
 .guide .lead{font-size:20px;line-height:1.42;letter-spacing:-.018em}
 .guide ul,.guide ol{padding-left:1.2em;margin:12px 0}.guide li{margin:6px 0}
 .guide .btn{margin-top:20px}
-.wide{overflow-x:auto;margin:18px 0}
+.fit td,.fit th{white-space:normal}.fit td+td,.fit th+th{padding-right:0}
+.guide .wide{overflow-x:auto;margin:18px 0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 caption{text-align:left;color:var(--soft);font-size:15px;padding-bottom:8px}
 th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -132,6 +133,18 @@ th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-size:
 .acts .btn{min-height:44px;padding:0 18px;font-size:15px;flex:0 1 118px;background:var(--panel)}
 .today .btn.quiet{background:var(--raise);color:var(--ink);font-size:17px;min-height:50px}
 .today{gap:12px}
+.today .two.one .btn{padding:0 12px;font-size:16px}
+.pockets{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:4px 0}
+.pockets button{display:grid;justify-items:center;align-content:start;padding:12px 4px 14px;border-radius:20px;background:var(--raise);transition:transform .35s var(--ease),box-shadow .2s}
+.pockets button:active{transform:scale(.96)}
+.pockets svg{width:60px;height:60px;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.pk-c{fill:var(--panel);stroke:var(--ink);stroke-width:2.6}.pk-s{stroke:var(--soft);stroke-width:2;stroke-dasharray:3.500 4.500}
+.pk-g{fill:var(--brass);stroke:#a8741a;stroke-width:1.600;transition:transform .5s var(--ease)}.pk-r{stroke:#a8741a;stroke-width:1.200;opacity:.6;transition:transform .5s var(--ease)}
+@media(hover:hover){.pockets button:hover circle{transform:translateY(-3px)}}
+.pockets b{margin-top:8px;font-weight:650}.pockets small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.pockets [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.ways{display:grid;gap:10px}.ways button{text-align:left;padding:18px 20px;border-radius:20px;background:var(--panel);transition:transform .25s var(--ease)}.ways button:active{transform:scale(.98)}
+.ways b{display:block;font-size:19px;letter-spacing:-.02em;font-weight:650}.ways span{display:block;margin-top:4px;font-size:15px;color:var(--soft)}
 .btn.gold{background:var(--brass);color:var(--on-brass)}
 .goal{position:relative;overflow:hidden;text-align:left;display:block;width:100%;isolation:isolate}
 .goal b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.02em;font-weight:650}

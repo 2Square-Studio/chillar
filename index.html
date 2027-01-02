@@ -22,7 +22,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=10">
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/logic.js">
 <link rel="modulepreload" href="js/jar.js">
@@ -108,8 +108,13 @@
 
   <section class="card today">
     <div><h3 id="today-title"></h3><p class="soft" id="today-text"></p></div>
+    <div class="pockets" id="pockets" role="group" aria-labelledby="today-title">
+      <button id="pk-none" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="pk-c" d="M11 27h42v17.500a5 5 0 01-2.200 4.100L34.500 57.700a4.500 4.500 0 01-5 0L13.200 48.600a5 5 0 01-2.200-4.100z"/><path class="pk-s" d="M16 33.500h32"/></svg><b data-t="pkNone">Empty</b><small id="pk-none-s"></small></button>
+      <button id="pk-ok"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pk-g" cx="32" cy="21" r="9"/><circle class="pk-r" cx="32" cy="21" r="5.6"/><path class="pk-c" d="M11 27h42v17.500a5 5 0 01-2.200 4.100L34.500 57.700a4.500 4.500 0 01-5 0L13.200 48.600a5 5 0 01-2.200-4.100z"/><path class="pk-s" d="M16 33.500h32"/></svg><b data-t="pkOk">Okay</b><small id="pk-ok-s"></small></button>
+      <button id="pk-full"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="pk-g" cx="20" cy="21" r="9"/><circle class="pk-r" cx="20" cy="21" r="5.6"/><circle class="pk-g" cx="44" cy="21" r="9"/><circle class="pk-r" cx="44" cy="21" r="5.6"/><circle class="pk-g" cx="32" cy="14" r="9"/><circle class="pk-r" cx="32" cy="14" r="5.6"/><path class="pk-c" d="M11 27h42v17.500a5 5 0 01-2.200 4.100L34.500 57.700a4.500 4.500 0 01-5 0L13.200 48.600a5 5 0 01-2.200-4.100z"/><path class="pk-s" d="M16 33.500h32"/></svg><b data-t="pkFull">Full</b><small id="pk-full-s"></small></button>
+    </div>
     <button class="btn wide" id="today-btn"></button>
-    <button class="btn quiet wide" id="luck" data-t="luck">Try your luck</button>
+    <div class="two one"><button class="btn quiet" id="luck" data-t="luck">Try your luck</button><button class="btn quiet" id="tight" data-t="tight">Tight month?</button></div>
   </section>
 
   <section class="card pour">
@@ -223,6 +228,11 @@
       <input type="file" id="g-file" accept="image/*" hidden><p class="err" id="g-err" role="alert" data-t="photoBad" hidden>That photo could not be added. Try another one.</p></div>
     <button class="btn wide" type="submit" data-t="goalSave">Save goal</button>
   </form>
+</div></dialog>
+<dialog id="tight-d" aria-labelledby="tight-d-h"><div class="sheet">
+  <div class="top"><h2 id="tight-d-h" data-t="tightTitle">Tight month?</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+  <p class="soft" data-t="tightText">It happens. What you have saved stays as it is.</p>
+  <div class="ways"><button type="button" id="t-rest"><b id="t-rest-h"></b><span data-t="tightRestText">No boxes to fill. Your streak waits for you.</span></button><button type="button" id="t-light"><b data-t="tightLight">Make the boxes smaller</b><span id="t-light-p"></span></button></div>
 </div></dialog>
 <dialog id="luck-d" aria-labelledby="luck-d-h"><div class="sheet">
   <div class="top"><h2 id="luck-d-h" data-t="luckTitle">Lucky box</h2><button class="close" type="button" data-close data-label="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>

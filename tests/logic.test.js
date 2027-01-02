@@ -187,3 +187,28 @@ test('an invite carries only the challenge, and a broken one is ignored', () => 
   assert.deepEqual(L.readInvite(L.inviteHash(p)), { cur: 'USD', step: 2, days: 365 });
   for (const h of ['#with-XXX-2-365', '#with-INR-0-365', '#with-INR-999999-365', '#with-INR-2-400', '#with-INR-2', '#with-INR-<b>-365']) assert.equal(L.readInvite(h), null, h);
 });
+
+test('days off keep a streak alive, and waking up keeps the old ones', () => {
+  let p = plan();
+  p = L.fill(p, [1], '2027-01-01'); p = L.rest(p, '2027-01-02', '2027-01-20'); p = L.fill(p, [2], '2027-01-21');
+  assert.equal(L.streaks(p, '2027-01-21').now, 2);
+  assert.equal(L.streaks({ ...p, rest: undefined }, '2027-01-21').now, 1);
+  assert.deepEqual(L.wake(p, '2027-01-04').rest, ['2027-01-02', '2027-01-03']);
+  assert.equal('rest' in L.wake(p, '2027-01-02'), false);
+  assert.deepEqual(L.readBackup(JSON.stringify(p)).rest.length, 19);
+  assert.equal('rest' in L.readBackup(JSON.stringify(plan())), false);
+});
+test('missed days still break a streak after the two that are forgiven', () => {
+  let p = L.fill(plan(), [1], '2027-01-01'); p = L.fill(p, [2], '2027-01-05');
+  assert.equal(L.streaks(p, '2027-01-05').now, 1);
+});
+test('a tight month: month ends, lighter steps and the pocket boxes', () => {
+  assert.deepEqual(['2027-01-02', '2027-02-10', '2028-02-01', '2027-12-31'].map(L.monthEnd), ['2027-01-31', '2027-02-28', '2028-02-29', '2027-12-31']);
+  const p = L.changeStep(plan({ step: 10 }), 200, 20), l = L.lighten(p, '2027-01-11');
+  assert.deepEqual(l.steps, [{ from: 1, step: 10 }, { from: 11, step: 5 }, { from: 200, step: 10 }]);
+  assert.equal(L.lighten(plan({ step: 1 }), '2027-01-11'), null);
+  assert.equal(L.lighten(plan(), '2028-06-01'), null);
+  const q = L.pocket(L.fill(plan(), [1, 365], '2027-01-01'));
+  assert.deepEqual([q.small.day, q.big.day], [2, 364]);
+  assert.equal(L.pocket(L.fill(plan({ days: 2 }), [1], '2027-01-01')).big, null);
+});

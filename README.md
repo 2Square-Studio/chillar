@@ -12,6 +12,7 @@ A free savings box challenge that fits your salary, in English and Hinglish.
 - **Lucky box, goal photo, share card, coin sounds, phone shake.**
 - **Jodi jar:** two people join their counts by sending each other a link. There is no server, so updates travel only when a link is sent.
 - **18 currencies:** a jar can be in rupees, dollars, euros, dirhams and more, down to one cent a day. Mid-market rates come from [Frankfurter](https://frankfurter.dev) when the currency screen opens (or for a pair jar in two currencies); amounts are never sent.
+- **No pressure:** asks how your pocket is today (day off, smallest box, biggest box). In a tight month, take a break until the month ends or halve the step. Days off never break a streak.
 - **Private:** no login, no server, no bank link. The jar stays in the browser. Umami counts visits, new jars, invites and chart downloads, without names, amounts or cookies. Take a backup from Settings.
 
 Chillar only keeps count. It never holds or moves money, and it is not financial advice.
@@ -48,3 +49,5 @@ After changing English words in `js/words.js`, run `npm run words` to copy them 
 ## Credits
 
 Based on ideas and code from [365-Challenge](https://github.com/sidsharma1210/365-Challenge) by sidsharma1210 (MIT). Rebuilt by [2Square Studio](https://2squarestudio.in). MIT licence, see `LICENSE`.
+
+`python3 scripts/guides.py` writes the 100 day and no-pressure guide pages. Edit the text there, not in the HTML.
